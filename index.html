@@ -269,6 +269,7 @@ const PAL=['#7A5DF5','#205BC3','#7DD2E9','#F5BD19','#448A9C','#8C8CE6','#083077'
 const num=v=>{const x=parseFloat(String(v??'').replace(/[,،\s]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));return isFinite(x)?x:NaN};
 const m2=n=>n.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 const m3=n=>n.toLocaleString('en',{minimumFractionDigits:3,maximumFractionDigits:3});
+const pct=p=>p<=0?'0%':Math.round(p)>0?Math.round(p)+'%':p<0.01?'أقل من 0.01%':p.toFixed(2)+'%';
 const int=n=>Math.round(n).toLocaleString('en');
 const monthName=ym=>{const[y,m]=ym.split('-');return new Date(+y,+m-1,1).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'})};
 const pad=n=>String(n).padStart(2,'0');
@@ -344,7 +345,7 @@ function render(){
  const sl=Object.entries(bp).sort((a,b)=>b[1].s-a[1].s),st=sl.reduce((a,[,v])=>a+v.s,0);let off=0;
  $('#dn').innerHTML=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="#fff" stroke-width="5.5"/>`+(st?sl.map(([k,v],i)=>{const p=v.s/st*100,g=sl.length>1?.7:0,c=`<circle class="seg" data-i="${i}" cx="21" cy="21" r="15.915" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="5.5" stroke-dasharray="${Math.max(p-g,0)} ${100-p+g}" stroke-dashoffset="${-off}"><title>${esc(k)}: ${int(v.s)}</title></circle>`;off+=p;return c}).join(''):'');
  window._sl={sl,st};$('#dc').innerHTML=st?`<b class="n">${int(st)}</b><span>رسالة</span>`:'<span>لا بيانات</span>';
- $('#rk').innerHTML=sl.length?sl.map(([k,v],i)=>`<li data-i="${i}"><i class="sw" style="background:${PAL[i%PAL.length]}"></i><span class="nm" title="${esc(k)}">${esc(k)}${i===0?'<span class="crown">الأعلى</span>':''}<span class="small" style="display:block;color:var(--gray);font-weight:400">${int(v.n)} رسائل منشورة</span></span><span class="n"><b style="color:var(--dpurple)">${int(v.s)}</b> <span class="small">${Math.round(v.s/st*100)}%</span></span></li>`).join(''):'<li>لا بيانات لهذا الشهر</li>';
+ $('#rk').innerHTML=sl.length?sl.map(([k,v],i)=>`<li data-i="${i}"><i class="sw" style="background:${PAL[i%PAL.length]}"></i><span class="nm" title="${esc(k)}">${esc(k)}${i===0?'<span class="crown">الأعلى</span>':''}<span class="small" style="display:block;color:var(--gray);font-weight:400">${int(v.n)} رسائل منشورة</span></span><span class="n"><b style="color:var(--dpurple)">${int(v.s)}</b> <span class="small">${pct(v.s/st*100)}</span></span></li>`).join(''):'<li>لا بيانات لهذا الشهر</li>';
  /* recipients vs clicks */
  document.querySelectorAll('.cg').forEach(e=>e.textContent=cfg.good);document.querySelectorAll('.cl').forEach(e=>e.textContent=cfg.low);
  const lk=mr.filter(r=>r.link),cr=lk.filter(r=>r.clicks!=null).map(r=>({...r,ctr:r.clicks/r.rec*100})).sort((a,b)=>b.ctr-a.ctr),pend=lk.length-cr.length;
@@ -413,7 +414,7 @@ function status(){}
   D.querySelectorAll('circle.seg').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
   R.querySelectorAll('li[data-i]').forEach(l=>l.classList.toggle('on',+l.dataset.i===i));
   if(i==null){C.innerHTML=`<b class="n">${int(o.st)}</b><span>رسالة</span>`;return}
-  const[k,v]=o.sl[i];C.innerHTML=`<span class="pn">${esc(k)}</span><b class="n">${int(v.s)}</b><span>${Math.round(v.s/o.st*100)}% من الرسائل</span>`;
+  const[k,v]=o.sl[i];C.innerHTML=`<span class="pn">${esc(k)}</span><b class="n">${int(v.s)}</b><span>${pct(v.s/o.st*100)} من الرسائل</span>`;
  };
  const pick=e=>{const t=e.target.closest('[data-i]');if(t)set(+t.dataset.i)};
  D.addEventListener('pointerover',pick);R.addEventListener('pointerover',pick);
