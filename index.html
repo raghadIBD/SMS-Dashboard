@@ -155,15 +155,11 @@ main{padding:30px 0 30px;display:grid;gap:22px}
   <div class="dmonth" id="d-month"></div>
  </section>
 
- <section class="g2">
+ <section>
   <div class="blk">
    <h2>أعلى البرامج إرسالاً للرسائل</h2>
    <p class="small" style="margin:4px 0 0">حسب (عدد الرسائل × المستلمين)</p>
    <div class="top"><div class="donut"><svg viewBox="0 0 42 42" id="dn"></svg><div class="ctr" id="dc"></div></div><ol class="rank" id="rk"></ol></div>
-  </div>
-  <div class="blk">
-   <h2>عدد الرسائل حسب البرنامج</h2>
-   <div class="hb" id="hb"></div>
   </div>
  </section>
 
@@ -229,15 +225,14 @@ footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
 .bal-now b.neg{color:var(--coral)}
 .bal-now i{display:block;font-style:normal;font-size:13px;margin-top:8px}
 .bbar{height:10px;background:var(--lgray);border-radius:999px;overflow:hidden}.bbar div{height:100%;width:0;border-radius:999px;background:var(--violet)}
-.diff{font-weight:700}.diff.neg{color:var(--coral)}.diff.pos{color:var(--teal)}
 </style>
  <section class="blk">
   <h2>رصيد الرسائل</h2>
-  <p class="small" style="margin:4px 0 0">الرصيد الحالي تقديري: الرصيد بعد آخر شحنة ناقص الرسائل المسجّلة بعد تاريخها. «الفرق عن المتوقع» يقارن الرصيد الفعلي في mShastra عند كل شحنة بما تتوقعه اللوحة؛ الفرق السالب يعني رسائل أُرسلت ولم تُسجَّل.</p>
+  <p class="small" style="margin:4px 0 0">الرصيد التقديري = آخر رصيد فعلي من mShastra ناقص الرسائل المسجّلة بعد تاريخ قراءته.</p>
   <div class="bal">
-   <div class="bal-now"><span>الرصيد الحالي التقديري</span><b class="n" id="b-now">—</b><div class="bbar"><div id="b-bar"></div></div><i id="b-sub"></i><i id="b-days"></i></div>
-   <div><table class="stack"><thead><tr><th>تاريخ الشحن</th><th>الرصيد قبل الشحن</th><th>الكمية المشحونة</th><th>الرصيد بعد الشحن</th><th>الفرق عن المتوقع</th></tr></thead><tbody id="tp-b"></tbody></table>
-   <div id="tp-none" class="empty">لا توجد شحنات مسجّلة بعد. أضيفيها في تبويب «سجل الشحن» بالشيت.</div></div>
+   <div class="bal-now"><span>الرصيد الحالي التقديري</span><b class="n" id="b-now">—</b><div class="bbar"><div id="b-bar"></div></div><i id="b-sub"></i><i id="b-days"></i><i id="b-month"></i></div>
+   <div><table class="stack"><thead><tr><th>تاريخ الشحن</th><th>الكمية المشحونة</th></tr></thead><tbody id="tp-b"></tbody><tfoot id="tp-f"></tfoot></table>
+   <div id="tp-none" class="empty">لا توجد شحنات مسجّلة لهذا الشهر.</div></div>
   </div>
  </section>
 
@@ -301,24 +296,27 @@ function parseRows(v){
 function parseCfg(v){const g=i=>num((v[i]||[])[1]);const lo=g(0),gd=g(1);cfg={low:lo>=0?lo:5,good:gd>0?gd:15}}
 const rate=c=>c<cfg.low?['low','منخفض']:c>=cfg.good?['good','جيد']:['mid','متوسط'];
 
-let tops=[];
-function parseTops(v){tops=(v||[]).slice(1).map(r=>{const date=pDate(r[0]),b=num(r[1]),q=num(r[2]);let a=num(r[3]);if(!(a>=0))a=(b>=0?b:0)+(q>=0?q:0);return{date,before:b>=0?b:null,qty:q>=0?q:0,after:a}}).filter(t=>t.date).sort((x,y)=>x.date.localeCompare(y.date))}
+let tops=[],reading=null;
+function parseTops(v){v=v||[];
+ const rv=num((v[0]||[])[4]),rd=pDate((v[1]||[])[4]);reading=rv>=0&&rd?{val:rv,date:rd}:null;
+ tops=v.slice(1).map(r=>({date:pDate(r[0]),qty:num(r[1])})).filter(t=>t.date&&t.qty>0).sort((x,y)=>x.date.localeCompare(y.date))}
 function renderBal(){
  const mt=tops.filter(x=>x.date.startsWith(selM)),mq=mt.reduce((a,x)=>a+x.qty,0);
  $('#k-tp').textContent=int(mq);$('#k-tp2').textContent=mt.length?`رسالة في ${int(mt.length)} ${mt.length===1?'شحنة':'شحنات'}`:'لا شحن هذا الشهر';
- const sent=(a,b)=>rows.filter(r=>r.date>a&&(!b||r.date<=b)).reduce((s,r)=>s+r.s*r.rec,0);
- $('#tp-none').style.display=tops.length?'none':'';
- if(!tops.length){$('#b-now').textContent='—';$('#b-sub').textContent='';$('#b-days').textContent='';$('#b-bar').style.width='0';$('#tp-b').innerHTML='';return}
- const last=tops[tops.length-1],since=sent(last.date),now=last.after-since;
- const bn=$('#b-now');bn.textContent=int(now);bn.className='n'+(now<0?' neg':'');
- $('#b-bar').style.width=Math.max(0,Math.min(1,last.after?now/last.after:0))*100+'%';
- $('#b-sub').textContent=`آخر شحنة ${last.date} · أُرسلت بعدها ${int(since)} رسالة`;
+ const ms=rows.filter(r=>r.date.startsWith(selM)).reduce((s,r)=>s+r.s*r.rec,0);
+ $('#b-month').textContent=`شهر ${monthName(selM)}: شُحن ${int(mq)} وأُرسل ${int(ms)}`;
+ $('#tp-b').innerHTML=mt.slice().reverse().map(t=>`<tr><td class="n">${esc(t.date)}</td><td class="n"><strong>${int(t.qty)}</strong></td></tr>`).join('');
+ $('#tp-f').innerHTML=mt.length?`<tr><td>الإجمالي (${int(mt.length)})</td><td class="n">${int(mq)}</td></tr>`:'';
+ $('#tp-none').style.display=mt.length?'none':'';
+ const bn=$('#b-now');
+ if(!reading){bn.textContent='—';bn.className='n';$('#b-sub').textContent='أدخلي الرصيد الفعلي وتاريخه في تبويب «سجل الشحن».';$('#b-days').textContent='';$('#b-bar').style.width='0';return}
+ const since=rows.filter(r=>r.date>reading.date).reduce((s,r)=>s+r.s*r.rec,0),added=tops.filter(t=>t.date>reading.date).reduce((s,t)=>s+t.qty,0),now=reading.val-since+added;
+ bn.textContent=int(now);bn.className='n'+(now<0?' neg':'');
+ $('#b-bar').style.width=Math.max(0,Math.min(1,reading.val+added?now/(reading.val+added):0))*100+'%';
+ $('#b-sub').textContent=`آخر رصيد فعلي ${int(reading.val)} بتاريخ ${reading.date}`+(since||added?` · بعده: أُرسل ${int(since)}${added?` وشُحن ${int(added)}`:''}`:'');
  const d=new Date();d.setDate(d.getDate()-30);const from=d.toLocaleDateString('en-CA'),td=today();
  const avg=rows.filter(r=>r.date>from&&r.date<=td).reduce((s,r)=>s+r.s*r.rec,0)/30;
- $('#b-days').textContent=now<0?'الرصيد التقديري سالب: تأكدي أن آخر شحنة مسجّلة.':avg>0?`يكفي تقريباً ${int(Math.floor(now/avg))} يوماً بمعدل ${int(avg)} رسالة يومياً`:'';
- $('#tp-b').innerHTML=tops.map((t,i)=>{let df='<span class="small">—</span>';
-  if(i>0&&t.before!=null){const exp=tops[i-1].after-sent(tops[i-1].date,t.date),x=t.before-exp;df=`<span class="diff ${x<0?'neg':x>0?'pos':''}">${x>0?'+':''}${int(x)}</span>`}
-  return`<tr><td class="n">${esc(t.date)}</td><td class="n">${t.before!=null?int(t.before):'—'}</td><td class="n"><strong>${int(t.qty)}</strong></td><td class="n">${int(t.after)}</td><td class="n">${df}</td></tr>`}).reverse().join('');
+ $('#b-days').textContent=now<0?'الرصيد التقديري سالب: حدّثي الرصيد الفعلي في الشيت.':avg>0?`يكفي تقريباً ${int(Math.floor(now/avg))} يوماً بمعدل ${int(avg)} رسالة يومياً`:'';
 }
 function render(){
  const months=[...new Set([today().slice(0,7),...rows.map(r=>r.date.slice(0,7))])].sort().reverse();
@@ -350,8 +348,6 @@ function render(){
  $('#days').innerHTML=byD.map((d,i)=>`<span>${(i===0||(i+1)%5===0)?i+1:''}</span>`).join('');
  /* programs */
  const bp={};mr.forEach(r=>{const k=r.prog;bp[k]=bp[k]||{c:0,n:0,s:0};bp[k].c+=r.tot;bp[k].n++;bp[k].s+=r.tot});
- const pl=Object.entries(bp).sort((a,b)=>b[1].c-a[1].c),pmx=pl[0]?.[1].c||1;
- $('#hb').innerHTML=pl.length?pl.map(([k,v])=>`<div class="r"><span class="nm" title="${esc(k)}">${esc(k)}</span><div class="t"><div style="width:${v.c/pmx*100}%"></div></div><span class="n">${int(v.c)} <span class="small">رسالة</span></span></div>`).join(''):'<div class="empty">لا بيانات لهذا الشهر</div>';
  const sl=Object.entries(bp).sort((a,b)=>b[1].s-a[1].s),st=sl.reduce((a,[,v])=>a+v.s,0);let off=0;
  $('#dn').innerHTML=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="#fff" stroke-width="5.5"/>`+(st?sl.map(([k,v],i)=>{const p=v.s/st*100,g=sl.length>1?.7:0,c=`<circle class="seg" data-i="${i}" cx="21" cy="21" r="15.915" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="5.5" stroke-dasharray="${Math.max(p-g,0)} ${100-p+g}" stroke-dashoffset="${-off}"><title>${esc(k)}: ${int(v.s)}</title></circle>`;off+=p;return c}).join(''):'');
  window._sl={sl,st};$('#dc').innerHTML=st?`<b class="n">${int(st)}</b><span>رسالة</span>`:'<span>لا بيانات</span>';
