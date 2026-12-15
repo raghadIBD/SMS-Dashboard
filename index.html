@@ -229,7 +229,7 @@ footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
  <section class="blk">
   <h2>رصيد الرسائل</h2>
   <div class="bal">
-   <div class="bal-now"><span>الرصيد الحالي</span><b class="n" id="b-now">—</b><div class="bbar"><div id="b-bar"></div></div><i id="b-sub"></i><i id="b-days"></i><i id="b-month"></i></div>
+   <div class="bal-now"><span>الرصيد الحالي</span><b class="n" id="b-now">—</b><div class="bbar"><div id="b-bar"></div></div></div>
    <div><table class="stack"><thead><tr><th>تاريخ الشحن</th><th>الكمية المشحونة</th></tr></thead><tbody id="tp-b"></tbody><tfoot id="tp-f"></tfoot></table>
    <div id="tp-none" class="empty">لا توجد شحنات مسجّلة لهذا الشهر.</div></div>
   </div>
@@ -302,22 +302,14 @@ function parseTops(v){v=v||[];
 function renderBal(){
  const mt=tops.filter(x=>x.date.startsWith(selM)),mq=mt.reduce((a,x)=>a+x.qty,0);
  $('#k-tp').textContent=int(mq);$('#k-tp2').textContent=mt.length?`رسالة في ${int(mt.length)} ${mt.length===1?'شحنة':'شحنات'}`:'لا شحن هذا الشهر';
- const ms=rows.filter(r=>r.date.startsWith(selM)).reduce((s,r)=>s+r.s*r.rec,0);
- $('#b-month').textContent=`في ${monthName(selM)}: شحنتم ${int(mq)} رسالة، وأرسلتم ${int(ms)}.`;
  $('#tp-b').innerHTML=mt.slice().reverse().map(t=>`<tr><td class="n">${esc(t.date)}</td><td class="n"><strong>${int(t.qty)}</strong></td></tr>`).join('');
  $('#tp-f').innerHTML=mt.length?`<tr><td>الإجمالي (${int(mt.length)})</td><td class="n">${int(mq)}</td></tr>`:'';
  $('#tp-none').style.display=mt.length?'none':'';
  const bn=$('#b-now');
- if(!reading){bn.textContent='—';bn.className='n';$('#b-sub').textContent='أدخلي رصيد mShastra وتاريخه في تبويب «سجل الشحن».';$('#b-days').textContent='';$('#b-bar').style.width='0';return}
+ if(!reading){bn.textContent='—';bn.className='n';$('#b-bar').style.width='0';return}
  const since=rows.filter(r=>r.date>reading.date).reduce((s,r)=>s+r.s*r.rec,0),added=tops.filter(t=>t.date>reading.date).reduce((s,t)=>s+t.qty,0),now=reading.val-since+added;
  bn.textContent=int(now);bn.className='n'+(now<0?' neg':'');
  $('#b-bar').style.width=Math.max(0,Math.min(1,reading.val+added?now/(reading.val+added):0))*100+'%';
- const dd=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long'})};
- const days=n=>n===1?'يوم واحد':n===2?'يومين':n>=3&&n<=10?`${n} أيام`:`${int(n)} يوماً`;
- $('#b-sub').textContent=since||added?`كان الرصيد في mShastra ${int(reading.val)} يوم ${dd(reading.date)}، وأُرسل بعدها ${int(since)} رسالة${added?` وشُحن ${int(added)}`:''}.`:`حسب رصيد mShastra يوم ${dd(reading.date)}.`;
- const d=new Date();d.setDate(d.getDate()-30);const from=d.toLocaleDateString('en-CA'),td=today();
- const avg=rows.filter(r=>r.date>from&&r.date<=td).reduce((s,r)=>s+r.s*r.rec,0)/30;
- $('#b-days').textContent=now<0?'الرصيد بالسالب: حدّثي رصيد mShastra في الشيت.':avg>0?`يكفي لحوالي ${days(Math.floor(now/avg))}، إذا استمر الإرسال بمعدل ${int(avg)} رسالة يومياً.`:'';
 }
 function render(){
  const months=[...new Set([today().slice(0,7),...rows.map(r=>r.date.slice(0,7))])].sort().reverse();
