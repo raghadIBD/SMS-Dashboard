@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة متابعة الرسائل النصية</title>
-<meta name="description" content="تقرير حي لأداء الرسائل النصية (SMS) وتكلفتها بهوية موهبة 2026، يقرأ بياناته من Google Sheet. يعرض تكلفة الشهر وعدد الرسائل ورسائل اليوم والنقرات ومعدل النقر، ومقارنة المستلمين بالنقرات لكل رسالة بتقييم جيد أو متوسط أو منخفض، مع تكلفة كل يوم وأعلى البرامج إرسالاً والتكلفة حسب البرنامج وسجل الرسائل. يشبه لوحة مؤشرات أداء لحملات الرسائل.">
+<meta name="description" content="تقرير حي لأداء الرسائل النصية (SMS) وتكلفتها بهوية موهبة 2026، يقرأ بياناته من Google Sheet. يعرض تكلفة الشهر وعدد الرسائل والنقرات ومعدل النقر، ومقارنة المستلمين بالنقرات لكل رسالة بتقييم جيد أو متوسط أو منخفض، مع تكلفة كل يوم وأعلى البرامج إرسالاً والتكلفة حسب البرنامج وسجل الرسائل. يشبه لوحة مؤشرات أداء لحملات الرسائل.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -91,11 +91,10 @@ select:focus,button:focus-visible,a:focus-visible,input:focus{outline:3px solid 
 </style>
 <section class="wrap">
  <div class="kpis">
-  <div class="kpi" style="--c:var(--violet)"><span>رسائل منشورة</span><b class="n" id="k-n">—</b><i id="k-n2">&nbsp;</i></div>
+  <div class="kpi" style="--c:var(--violet)"><span>الرسائل المنشورة</span><b class="n" id="k-n">—</b><i id="k-n2">&nbsp;</i></div>
   <div class="kpi" style="--c:var(--hblue)"><span>عدد الرسائل</span><b class="n" id="k-s">—</b><i>عدد الرسائل × المستلمين</i></div>
-  <div class="kpi" id="k-today-box" style="--c:var(--amber)"><span>رسائل اليوم</span><b class="n" id="k-t">—</b><i id="k-t2">&nbsp;</i></div>
   <div class="kpi" style="--c:var(--cyan)"><span>النقرات على الروابط</span><b class="n" id="k-k">—</b><i id="k-k2">&nbsp;</i></div>
-  <div class="kpi" style="--c:var(--teal)"><span>معدل النقر</span><b class="n" id="k-r">—</b><i>النقرات ÷ مستلمي الرسائل المسجّلة نقراتها</i></div>
+  <div class="kpi" style="--c:var(--teal)"><span>معدل النقر</span><b class="n" id="k-r">—</b><i>النقرات ÷ المستلمين</i></div>
  </div>
  <div id="insight"></div>
 </section>
@@ -116,6 +115,7 @@ main{padding:30px 0 30px;display:grid;gap:22px}
 .tip b{display:block;font-size:14px;margin-bottom:2px}
 .tip .c{color:var(--amber);font-weight:800;font-size:16px}
 .tip .p{opacity:.8;font-size:12px;margin-top:4px}
+.dmonth{text-align:center;font-size:14px;font-weight:500;color:var(--dpurple);margin-top:8px}
 .days{display:flex;gap:4px;font-size:11px;margin-top:4px}.days span{flex:1;text-align:center}
 .lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:12px}
 .lg i{display:inline-block;width:18px;height:10px;border-radius:999px;vertical-align:0;margin-inline-end:6px}
@@ -141,16 +141,17 @@ main{padding:30px 0 30px;display:grid;gap:22px}
 </style>
 <main class="wrap">
  <section class="blk">
-  <h2 id="d-title">تكلفة كل يوم</h2>
+  <h2>تكلفة الأيام</h2>
   <div class="dwrap"><div class="bars" id="bars"></div><div class="tip" id="tip" role="status"></div></div>
   <div class="days" id="days"></div>
+  <div class="dmonth" id="d-month"></div>
   <div class="lg"><span><i style="background:var(--hblue)"></i>تكلفة اليوم</span><span><i style="background:var(--violet)"></i>اليوم الحالي</span></div>
  </section>
 
  <section class="g2">
   <div class="blk">
    <h2>أعلى البرامج إرسالاً للرسائل</h2>
-   <p class="small" style="margin:4px 0 0">حسب عدد الرسائل (عدد الرسائل × المستلمين)</p>
+   <p class="small" style="margin:4px 0 0">حسب (عدد الرسائل × المستلمين)</p>
    <div class="top"><div class="donut"><svg viewBox="0 0 42 42" id="dn"></svg><div class="ctr" id="dc"></div></div><ol class="rank" id="rk"></ol></div>
   </div>
   <div class="blk">
@@ -195,7 +196,7 @@ footer{display:flex;align-items:center;gap:14px;padding:10px 0 34px;font-size:13
 footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
 </style>
  <section class="blk">
-  <div class="cv-head"><div><h2>المستلمون مقابل النقرات</h2><p class="small" style="margin:4px 0 0">لكل رسالة فيها رابط: طول الشريط = عدد المستلمين، والجزء الملوّن = من نقر على الرابط</p></div>
+  <div class="cv-head"><div><h2>المستلمون مقابل النقرات</h2><p class="small" style="margin:4px 0 0">طول الشريط = عدد المستلمين، والجزء الملوّن = عدد النقرات على الرابط</p></div>
    <div class="chips" id="cv-sum"></div></div>
   <div class="cv" id="cv"></div>
   <div class="lg"><span><i style="background:#e2e0ee"></i>المستلمون</span><span><i style="background:var(--teal)"></i>جيد ≥ <span class="cg">15</span>%</span><span><i style="background:var(--amber)"></i>متوسط</span><span><i style="background:var(--coral)"></i>منخفض &lt; <span class="cl">5</span>%</span></div>
@@ -268,23 +269,22 @@ function render(){
  const t=mr.reduce((a,r)=>{a.c+=r.cost;a.s+=r.s*r.rec;if(r.link){a.l++;if(r.clicks!=null){a.lr+=r.rec;a.k+=r.clicks}}a.o+=r.s>1?1:0;a.x+=r.s>1?r.cost*(r.s-1)/r.s:0;return a},{c:0,s:0,k:0,l:0,lr:0,o:0,x:0});
  /* previous month comparison */
  const[y,m]=selM.split('-').map(Number),pm=`${m===1?y-1:y}-${pad(m===1?12:m-1)}`,pc=rows.filter(r=>r.date.startsWith(pm)).reduce((a,r)=>a+r.cost,0);
- $('#h-lbl').textContent=`تكلفة ${monthName(selM)}`;
+ $('#h-lbl').textContent=`تكلفة شهر ${monthName(selM)}`;
  $('#h-cost').textContent=m2(t.c);
  $('#h-sub').innerHTML=`ريال · ${int(t.s)} رسالة`+(pc>0?`<span class="chg">${t.c>=pc?'▲':'▼'} ${Math.abs(Math.round((t.c-pc)/pc*100))}% عن ${esc(monthName(pm).split(' ')[0])}</span>`:'');
  $('#k-n').textContent=int(mr.length);$('#k-n2').textContent=mr.length?`${int(new Set(mr.map(r=>r.prog)).size)} برنامج`:'لا رسائل بعد';
  $('#k-s').textContent=int(t.s);
- const tn=rows.filter(r=>r.date===today()).length,tb=$('#k-today-box');
- $('#k-t').textContent=int(tn);$('#k-t2').textContent=tn?`${int(rows.filter(r=>r.date===today()).reduce((a,r)=>a+r.s*r.rec,0))} رسالة`:'لا رسائل اليوم';
+
  $('#k-k').textContent=int(t.k);$('#k-k2').textContent=t.l?`من ${int(t.l)} رسالة فيها رابط`:'لا روابط هذا الشهر';
  $('#k-r').textContent=t.lr?(t.k/t.lr*100).toFixed(1)+'%':'—';
  const ins=$('#insight');
- if(mr.length){ins.style.display='block';ins.innerHTML=`<b>${Math.round(t.o/mr.length*100)}%</b> من رسائل ${esc(monthName(selM))} تجاوزت 70 حرفاً، وكلّفت الرسائل الإضافية <b>${m2(t.x)}</b> ريال من أصل ${m2(t.c)} ريال.`}else ins.style.display='none';
+ if(mr.length){ins.style.display='block';ins.innerHTML=`<b>${Math.round(t.o/mr.length*100)}%</b> من رسائل شهر ${esc(monthName(selM))} تجاوزت 70 حرفاً، وكلّفت الرسائل الإضافية <b>${m2(t.x)}</b> ريال من أصل ${m2(t.c)} ريال.`}else ins.style.display='none';
  /* daily */
  const nd=new Date(y,m,0).getDate(),byD=Array.from({length:nd},()=>({c:0,n:0}));
  mr.forEach(r=>{const d=+r.date.slice(8,10)-1;if(byD[d]){byD[d].c+=r.cost;byD[d].n++;byD[d].s=(byD[d].s||0)+r.s*r.rec;(byD[d].p=byD[d].p||[]).push(r.prog)}});
  window._byD=byD;
  const mx=Math.max(...byD.map(d=>d.c),1e-4),td=today();
- $('#d-title').textContent=`تكلفة كل يوم · ${monthName(selM)}`;
+ $('#d-month').textContent=monthName(selM);
  const sh=c=>c>=10000?(c/1000).toFixed(1)+'k':c>=10?int(c):c.toFixed(1);
  $('#bars').innerHTML=byD.map((d,i)=>{const ds=`${selM}-${pad(i+1)}`;return`<div class="col${d.n?'':' zero'}${ds===td?' td':''}" data-i="${i}" tabindex="${d.n?0:-1}" aria-label="${i+1}: ${m2(d.c)} ريال">${d.n?`<span class="v">${sh(d.c)}</span>`:''}<div class="b" style="height:${d.n?Math.max(d.c/mx*82,2):0.5}%"></div></div>`}).join('');
  $('#tip').style.display='none';
