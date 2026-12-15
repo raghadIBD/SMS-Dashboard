@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة متابعة الرسائل النصية</title>
-<meta name="description" content="تقرير حي لأداء الرسائل النصية (SMS) وتكلفتها بهوية موهبة 2026، يقرأ بياناته من Google Sheet. يعرض تكلفة الشهر وعدد الرسائل والنقرات ومعدل النقر، ومقارنة المستلمين بالنقرات لكل رسالة بتقييم جيد أو متوسط أو منخفض، مع تكلفة كل يوم وأعلى البرامج إرسالاً والتكلفة حسب البرنامج وسجل الرسائل. يشبه لوحة مؤشرات أداء لحملات الرسائل.">
+<meta name="description" content="تقرير حي لأداء الرسائل النصية (SMS) بهوية موهبة 2026: إجمالي الرسائل المرسلة والمستلمين والنقرات ومعدل النقر، مع رسائل كل يوم وأعلى البرامج إرسالاً والمستلمين حسب البرنامج وسجل الرسائل.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ select:focus,button:focus-visible,a:focus-visible,input:focus{outline:3px solid 
  <div class="hero">
   <div>
    <div class="tag">تقرير الرسائل النصية</div>
-   <h1 id="headline">أداء الرسائل النصية وتكلفتها</h1>
+   <h1 id="headline">أداء الرسائل النصية</h1>
    <div id="msg"></div>
   </div>
   <div class="art">
@@ -74,7 +74,7 @@ select:focus,button:focus-visible,a:focus-visible,input:focus{outline:3px solid 
     <ellipse cx="540" cy="58" rx="40" ry="25" fill="#F5BD19"/>
     <ellipse cx="470" cy="34" rx="18" ry="11" fill="#7DD2E9"/>
    </svg>
-   <div class="in"><span id="h-lbl">تكلفة الشهر</span><b class="n" id="h-cost">—</b><i id="h-sub"></i></div>
+   <div class="in"><span id="h-lbl">إجمالي الرسائل المرسلة</span><b class="n" id="h-num">—</b><i id="h-sub"></i></div>
   </div>
  </div>
 </header>
@@ -94,9 +94,10 @@ select:focus,button:focus-visible,a:focus-visible,input:focus{outline:3px solid 
 <section class="wrap">
  <div class="kpis">
   <div class="kpi" style="--c:var(--violet)"><span>الرسائل المنشورة</span><b class="n" id="k-n">—</b><i id="k-n2">&nbsp;</i></div>
-  <div class="kpi" style="--c:var(--hblue)"><span>عدد الرسائل</span><b class="n" id="k-s">—</b><i>عدد الرسائل × المستلمين</i></div>
+  <div class="kpi" style="--c:var(--hblue)"><span>عدد المستلمين</span><b class="n" id="k-s">—</b><i id="k-s2">&nbsp;</i></div>
   <div class="kpi" style="--c:var(--cyan)"><span>النقرات على الروابط</span><b class="n" id="k-k">—</b><i id="k-k2">&nbsp;</i></div>
   <div class="kpi" style="--c:var(--teal)"><span>معدل النقر</span><b class="n" id="k-r">—</b><i>النقرات ÷ المستلمين</i></div>
+  <div class="kpi" style="--c:var(--violet)"><span>إجمالي الرصيد</span><b class="n" id="k-tp">—</b><i id="k-tp2">&nbsp;</i></div>
  </div>
  <div id="insight"></div>
 </section>
@@ -148,7 +149,7 @@ main{padding:30px 0 30px;display:grid;gap:22px}
 </style>
 <main class="wrap">
  <section class="blk">
-  <h2>تكلفة الأيام</h2>
+  <h2>الرسائل المرسلة في الأيام</h2>
   <div class="dwrap"><div class="bars" id="bars"></div><div class="tip" id="tip" role="status"></div></div>
   <div class="days" id="days"></div>
   <div class="dmonth" id="d-month"></div>
@@ -161,7 +162,7 @@ main{padding:30px 0 30px;display:grid;gap:22px}
    <div class="top"><div class="donut"><svg viewBox="0 0 42 42" id="dn"></svg><div class="ctr" id="dc"></div></div><ol class="rank" id="rk"></ol></div>
   </div>
   <div class="blk">
-   <h2>التكلفة حسب البرنامج</h2>
+   <h2>عدد الرسائل حسب البرنامج</h2>
    <div class="hb" id="hb"></div>
   </div>
  </section>
@@ -219,13 +220,34 @@ footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
   <div class="lg"><span><i style="background:#cfcbe4"></i>المستلمون</span><span><i style="background:var(--teal)"></i>جيد ≥ <span class="cg">15</span>%</span><span><i style="background:var(--amber)"></i>متوسط</span><span><i style="background:var(--coral)"></i>منخفض &lt; <span class="cl">5</span>%</span></div>
  </section>
 
+ <style>
+.bal{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+@media(max-width:860px){.bal{grid-template-columns:minmax(0,1fr)}}
+.bal-now{background:#fff;border-radius:16px;padding:20px}
+.bal-now span{font-size:14px}
+.bal-now b{display:block;font-size:clamp(30px,3.6vw,40px);font-weight:800;color:var(--dpurple);line-height:1.15;margin:6px 0 10px}
+.bal-now b.neg{color:var(--coral)}
+.bal-now i{display:block;font-style:normal;font-size:13px;margin-top:8px}
+.bbar{height:10px;background:var(--lgray);border-radius:999px;overflow:hidden}.bbar div{height:100%;width:0;border-radius:999px;background:var(--violet)}
+.diff{font-weight:700}.diff.neg{color:var(--coral)}.diff.pos{color:var(--teal)}
+</style>
  <section class="blk">
+  <h2>رصيد الرسائل</h2>
+  <p class="small" style="margin:4px 0 0">الرصيد الحالي تقديري: الرصيد بعد آخر شحنة ناقص الرسائل المسجّلة بعد تاريخها. «الفرق عن المتوقع» يقارن الرصيد الفعلي في mShastra عند كل شحنة بما تتوقعه اللوحة؛ الفرق السالب يعني رسائل أُرسلت ولم تُسجَّل.</p>
+  <div class="bal">
+   <div class="bal-now"><span>الرصيد الحالي التقديري</span><b class="n" id="b-now">—</b><div class="bbar"><div id="b-bar"></div></div><i id="b-sub"></i><i id="b-days"></i></div>
+   <div><table class="stack"><thead><tr><th>تاريخ الشحن</th><th>الرصيد قبل الشحن</th><th>الكمية المشحونة</th><th>الرصيد بعد الشحن</th><th>الفرق عن المتوقع</th></tr></thead><tbody id="tp-b"></tbody></table>
+   <div id="tp-none" class="empty">لا توجد شحنات مسجّلة بعد. أضيفيها في تبويب «سجل الشحن» بالشيت.</div></div>
+  </div>
+ </section>
+
+<section class="blk">
   <div class="tb-head">
    <h2>سجل الرسائل</h2>
    <div class="f"><input id="q" type="search" placeholder="بحث في النص أو البرنامج أو الفئة" aria-label="بحث"><select id="fp" aria-label="البرنامج"></select><select id="fa" aria-label="الفئة المستهدفة"></select><button id="csv">نسخ CSV</button></div>
   </div>
   <table class="stack">
-   <thead><tr><th>البرنامج</th><th>الفئة المستهدفة</th><th>الرسالة</th><th>تاريخ النشر</th><th>الأحرف</th><th>الرسائل</th><th>المستلمون</th><th>التكلفة</th><th>النقرات</th><th>معدل النقر</th></tr></thead>
+   <thead><tr><th>البرنامج</th><th>الفئة المستهدفة</th><th>الرسالة</th><th>تاريخ النشر</th><th>الأحرف</th><th>الرسائل</th><th>المستلمون</th><th>إجمالي الرسائل</th><th>النقرات</th><th>معدل النقر</th></tr></thead>
    <tbody id="tb"></tbody>
    <tfoot id="tf"></tfoot>
   </table>
@@ -236,6 +258,7 @@ footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
 
 <script>
 {
+const CSV_TOP='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-jazmDKC0UsViVtkJXSgGJxEqxsoknZKDgMKfUe11yMJ4h9iOHP0hLyLuNu0i3iVsoIG_TawzoSNs/pub?gid=3&single=true&output=csv';
 const CSV_MSG='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-jazmDKC0UsViVtkJXSgGJxEqxsoknZKDgMKfUe11yMJ4h9iOHP0hLyLuNu0i3iVsoIG_TawzoSNs/pub?gid=0&single=true&output=csv',CSV_SET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-jazmDKC0UsViVtkJXSgGJxEqxsoknZKDgMKfUe11yMJ4h9iOHP0hLyLuNu0i3iVsoIG_TawzoSNs/pub?gid=1&single=true&output=csv';
 function parseCSV(t){t=t.replace(/^\uFEFF/,'');const out=[];let row=[],f='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];
@@ -267,49 +290,68 @@ const values=res=>{let p=res&&('payload'in res)?res.payload:res;if(typeof p==='s
  if(p&&Array.isArray(p.content)){const t=p.content.find(c=>c.type==='text');if(t){try{p=JSON.parse(t.text)}catch(e){}}if(p.content&&!Array.isArray(p.content))p=p.content}
  return(p&&p.values)||[]};
 
-let rows=[],cfg={price:.033,low:5,good:15},selM=today().slice(0,7),loaded=false;
+let rows=[],cfg={low:5,good:15},selM=today().slice(0,7),loaded=false;
 
 function parseRows(v){
  rows=v.slice(1).map((r,i)=>{const msg=String(r[2]??''),ch=msg.length,date=pDate(r[3]);
-  let s=num(r[7]);if(!(s>=0))s=segs(ch);const rec=num(r[4])>0?num(r[4]):1;let cost=num(r[8]);if(!(cost>=0))cost=s*rec*cfg.price;
-  const ck=num(r[5]);return{i,prog:String(r[0]??'').trim()||'بدون برنامج',aud:String(r[1]??'').trim(),msg,date,rec,ch:num(r[6])>=0?num(r[6]):ch,s,cost,clicks:ck>=0?ck:null,link:LINK.test(msg)}})
+  let s=num(r[7]);if(!(s>=0))s=segs(ch);const rec=num(r[4])>0?num(r[4]):1,tot=s*rec;
+  const ck=num(r[5]);return{i,prog:String(r[0]??'').trim()||'بدون برنامج',aud:String(r[1]??'').trim(),msg,date,rec,ch:num(r[6])>=0?num(r[6]):ch,s,tot,clicks:ck>=0?ck:null,link:LINK.test(msg)}})
  .filter(r=>r.msg.trim()&&r.date);
 }
-function parseCfg(v){const g=i=>num((v[i]||[])[1]);const p=g(0),lo=g(1),gd=g(2);cfg={price:p>=0?p:.033,low:lo>=0?lo:5,good:gd>0?gd:15}}
+function parseCfg(v){const g=i=>num((v[i]||[])[1]);const lo=g(0),gd=g(1);cfg={low:lo>=0?lo:5,good:gd>0?gd:15}}
 const rate=c=>c<cfg.low?['low','منخفض']:c>=cfg.good?['good','جيد']:['mid','متوسط'];
 
+let tops=[];
+function parseTops(v){tops=(v||[]).slice(1).map(r=>{const date=pDate(r[0]),b=num(r[1]),q=num(r[2]);let a=num(r[3]);if(!(a>=0))a=(b>=0?b:0)+(q>=0?q:0);return{date,before:b>=0?b:null,qty:q>=0?q:0,after:a}}).filter(t=>t.date).sort((x,y)=>x.date.localeCompare(y.date))}
+function renderBal(){
+ const mt=tops.filter(x=>x.date.startsWith(selM)),mq=mt.reduce((a,x)=>a+x.qty,0);
+ $('#k-tp').textContent=int(mq);$('#k-tp2').textContent=mt.length?`رسالة في ${int(mt.length)} ${mt.length===1?'شحنة':'شحنات'}`:'لا شحن هذا الشهر';
+ const sent=(a,b)=>rows.filter(r=>r.date>a&&(!b||r.date<=b)).reduce((s,r)=>s+r.s*r.rec,0);
+ $('#tp-none').style.display=tops.length?'none':'';
+ if(!tops.length){$('#b-now').textContent='—';$('#b-sub').textContent='';$('#b-days').textContent='';$('#b-bar').style.width='0';$('#tp-b').innerHTML='';return}
+ const last=tops[tops.length-1],since=sent(last.date),now=last.after-since;
+ const bn=$('#b-now');bn.textContent=int(now);bn.className='n'+(now<0?' neg':'');
+ $('#b-bar').style.width=Math.max(0,Math.min(1,last.after?now/last.after:0))*100+'%';
+ $('#b-sub').textContent=`آخر شحنة ${last.date} · أُرسلت بعدها ${int(since)} رسالة`;
+ const d=new Date();d.setDate(d.getDate()-30);const from=d.toLocaleDateString('en-CA'),td=today();
+ const avg=rows.filter(r=>r.date>from&&r.date<=td).reduce((s,r)=>s+r.s*r.rec,0)/30;
+ $('#b-days').textContent=now<0?'الرصيد التقديري سالب: تأكدي أن آخر شحنة مسجّلة.':avg>0?`يكفي تقريباً ${int(Math.floor(now/avg))} يوماً بمعدل ${int(avg)} رسالة يومياً`:'';
+ $('#tp-b').innerHTML=tops.map((t,i)=>{let df='<span class="small">—</span>';
+  if(i>0&&t.before!=null){const exp=tops[i-1].after-sent(tops[i-1].date,t.date),x=t.before-exp;df=`<span class="diff ${x<0?'neg':x>0?'pos':''}">${x>0?'+':''}${int(x)}</span>`}
+  return`<tr><td class="n">${esc(t.date)}</td><td class="n">${t.before!=null?int(t.before):'—'}</td><td class="n"><strong>${int(t.qty)}</strong></td><td class="n">${int(t.after)}</td><td class="n">${df}</td></tr>`}).reverse().join('');
+}
 function render(){
  const months=[...new Set([today().slice(0,7),...rows.map(r=>r.date.slice(0,7))])].sort().reverse();
  if(!months.includes(selM))selM=months[0];
  $('#month').innerHTML=months.map(m=>`<option value="${m}"${m===selM?' selected':''}>${esc(monthName(m))}</option>`).join('');
  const mr=rows.filter(r=>r.date.startsWith(selM));
- const t=mr.reduce((a,r)=>{a.c+=r.cost;a.s+=r.s*r.rec;if(r.link){a.l++;if(r.clicks!=null){a.lr+=r.rec;a.k+=r.clicks}}a.o+=r.s>1?1:0;a.x+=r.s>1?r.cost*(r.s-1)/r.s:0;return a},{c:0,s:0,k:0,l:0,lr:0,o:0,x:0});
+ const t=mr.reduce((a,r)=>{a.r+=r.rec;a.s+=r.tot;if(r.link){a.l++;if(r.clicks!=null){a.lr+=r.rec;a.k+=r.clicks}}a.o+=r.s>1?1:0;a.x+=(r.s-1)*r.rec;return a},{r:0,s:0,k:0,l:0,lr:0,o:0,x:0});
  /* previous month comparison */
- const[y,m]=selM.split('-').map(Number),pm=`${m===1?y-1:y}-${pad(m===1?12:m-1)}`,pc=rows.filter(r=>r.date.startsWith(pm)).reduce((a,r)=>a+r.cost,0);
- $('#h-lbl').textContent=`تكلفة شهر ${monthName(selM)}`;
- $('#h-cost').innerHTML=`${m2(t.c)}<small>ريال</small>`;
- $('#h-sub').innerHTML=`${int(t.s)} رسالة`+(pc>0?`<span class="chg">${t.c>=pc?'▲':'▼'} ${Math.abs(Math.round((t.c-pc)/pc*100))}% عن ${esc(monthName(pm).split(' ')[0])}</span>`:'');
+ const[y,m]=selM.split('-').map(Number),pm=`${m===1?y-1:y}-${pad(m===1?12:m-1)}`,pc=rows.filter(r=>r.date.startsWith(pm)).reduce((a,r)=>a+r.tot,0);
+ $('#h-lbl').textContent=`إجمالي الرسائل المرسلة خلال شهر ${monthName(selM)}`;
+ $('#h-num').innerHTML=`${int(t.s)}<small>رسالة</small>`;
+ $('#h-sub').innerHTML=`عدد الرسائل × المستلمين`+(pc>0?`<span class="chg">${t.s>=pc?'▲':'▼'} ${Math.abs(Math.round((t.s-pc)/pc*100))}% عن ${esc(monthName(pm).split(' ')[0])}</span>`:'');
  $('#k-n').textContent=int(mr.length);$('#k-n2').textContent=mr.length?`${int(new Set(mr.map(r=>r.prog)).size)} برنامج`:'لا رسائل بعد';
- $('#k-s').textContent=int(t.s);
+ $('#k-s').textContent=int(t.r);$('#k-s2').textContent=mr.length?`في ${int(mr.length)} رسالة منشورة`:'—';
 
  $('#k-k').textContent=int(t.k);$('#k-k2').textContent=t.l?`من ${int(t.l)} رسالة فيها رابط`:'لا روابط هذا الشهر';
  $('#k-r').textContent=t.lr?(t.k/t.lr*100).toFixed(1)+'%':'—';
  const ins=$('#insight');
- if(mr.length){ins.style.display='block';ins.innerHTML=`<b>${Math.round(t.o/mr.length*100)}%</b> من رسائل شهر ${esc(monthName(selM))} تجاوزت 70 حرفاً، وكلّفت الرسائل الإضافية <b>${m2(t.x)}</b> ريال من أصل ${m2(t.c)} ريال.`}else ins.style.display='none';
+ if(mr.length){ins.style.display='block';ins.innerHTML=`<b>${Math.round(t.o/mr.length*100)}%</b> من رسائل شهر ${esc(monthName(selM))} تجاوزت 70 حرفاً، وأضافت <b>${int(t.x)}</b> رسالة إضافية من أصل ${int(t.s)} رسالة.`}else ins.style.display='none';
  /* daily */
  const nd=new Date(y,m,0).getDate(),byD=Array.from({length:nd},()=>({c:0,n:0}));
- mr.forEach(r=>{const d=+r.date.slice(8,10)-1;if(byD[d]){byD[d].c+=r.cost;byD[d].n++;byD[d].s=(byD[d].s||0)+r.s*r.rec;(byD[d].p=byD[d].p||[]).push(r.prog)}});
+ mr.forEach(r=>{const d=+r.date.slice(8,10)-1;if(byD[d]){byD[d].c+=r.tot;byD[d].n++;byD[d].s=(byD[d].s||0)+r.s*r.rec;(byD[d].p=byD[d].p||[]).push(r.prog)}});
  window._byD=byD;
  const mx=Math.max(...byD.map(d=>d.c),1e-4),td=today();
  $('#d-month').textContent=monthName(selM);
- const sh=c=>c>=10000?(c/1000).toFixed(1)+'k':c>=10?int(c):c.toFixed(1);
- $('#bars').innerHTML=byD.map((d,i)=>{const ds=`${selM}-${pad(i+1)}`;return`<div class="col${d.n?'':' zero'}${ds===td?' td':''}" data-i="${i}" tabindex="${d.n?0:-1}" aria-label="${i+1}: ${m2(d.c)} ريال">${d.n?`<span class="v">${sh(d.c)}</span>`:''}<div class="b" style="height:${d.n?Math.max(d.c/mx*82,2):0.5}%"></div></div>`}).join('');
+ const sh=c=>c>=1e6?(c/1e6).toFixed(1)+'M':c>=10000?Math.round(c/1000)+'k':int(c);
+ $('#bars').innerHTML=byD.map((d,i)=>{const ds=`${selM}-${pad(i+1)}`;return`<div class="col${d.n?'':' zero'}${ds===td?' td':''}" data-i="${i}" tabindex="${d.n?0:-1}" aria-label="${i+1}: ${int(d.c)} رسالة">${d.n?`<span class="v">${sh(d.c)}</span>`:''}<div class="b" style="height:${d.n?Math.max(d.c/mx*82,2):0.5}%"></div></div>`}).join('');
  $('#tip').style.display='none';
  $('#days').innerHTML=byD.map((d,i)=>`<span>${(i===0||(i+1)%5===0)?i+1:''}</span>`).join('');
  /* programs */
- const bp={};mr.forEach(r=>{const k=r.prog;bp[k]=bp[k]||{c:0,n:0,s:0};bp[k].c+=r.cost;bp[k].n++;bp[k].s+=r.s*r.rec});
+ const bp={};mr.forEach(r=>{const k=r.prog;bp[k]=bp[k]||{c:0,n:0,s:0};bp[k].c+=r.tot;bp[k].n++;bp[k].s+=r.tot});
  const pl=Object.entries(bp).sort((a,b)=>b[1].c-a[1].c),pmx=pl[0]?.[1].c||1;
- $('#hb').innerHTML=pl.length?pl.map(([k,v])=>`<div class="r"><span class="nm" title="${esc(k)}">${esc(k)}</span><div class="t"><div style="width:${v.c/pmx*100}%"></div></div><span class="n">${m2(v.c)} <span class="small">ريال</span></span></div>`).join(''):'<div class="empty">لا بيانات لهذا الشهر</div>';
+ $('#hb').innerHTML=pl.length?pl.map(([k,v])=>`<div class="r"><span class="nm" title="${esc(k)}">${esc(k)}</span><div class="t"><div style="width:${v.c/pmx*100}%"></div></div><span class="n">${int(v.c)} <span class="small">رسالة</span></span></div>`).join(''):'<div class="empty">لا بيانات لهذا الشهر</div>';
  const sl=Object.entries(bp).sort((a,b)=>b[1].s-a[1].s),st=sl.reduce((a,[,v])=>a+v.s,0);let off=0;
  $('#dn').innerHTML=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="#fff" stroke-width="5.5"/>`+(st?sl.map(([k,v],i)=>{const p=v.s/st*100,g=sl.length>1?.7:0,c=`<circle class="seg" data-i="${i}" cx="21" cy="21" r="15.915" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="5.5" stroke-dasharray="${Math.max(p-g,0)} ${100-p+g}" stroke-dashoffset="${-off}"><title>${esc(k)}: ${int(v.s)}</title></circle>`;off+=p;return c}).join(''):'');
  window._sl={sl,st};$('#dc').innerHTML=st?`<b class="n">${int(st)}</b><span>رسالة</span>`:'<span>لا بيانات</span>';
@@ -327,17 +369,18 @@ function render(){
  $('#fp').innerHTML='<option value="">كل البرامج</option>'+[...new Set(mr.map(r=>r.prog))].map(p=>`<option${p===fpv?' selected':''}>${esc(p)}</option>`).join('');
  const q=$('#q').value.trim();
  const list=mr.filter(r=>(!fpv||r.prog===fpv)&&(!fav||r.aud===fav)&&(!q||(r.msg+' '+r.prog+' '+r.aud).includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.i-a.i);
- $('#tb').innerHTML=list.map(r=>`<tr id="m-${r.i}"><td><strong>${esc(r.prog)}</strong></td><td>${r.aud?`<span class="aud">${esc(r.aud)}</span>`:'<span class="small">—</span>'}</td><td class="msgc">${esc(r.msg)}</td><td class="n">${esc(r.date)}</td><td class="n">${int(r.ch)}</td><td><span class="sg s${Math.min(r.s,3)}">${r.s}</span></td><td class="n">${int(r.rec)}</td><td class="n">${m3(r.cost)}</td><td class="n">${r.link?(r.clicks!=null?int(r.clicks):'<span class="small">لم تُسجَّل</span>'):'—'}</td><td class="n">${r.link&&r.clicks!=null?`${(r.clicks/r.rec*100).toFixed(1)}%<div><span class="badge ${rate(r.clicks/r.rec*100)[0]}">${rate(r.clicks/r.rec*100)[1]}</span></div>`:'—'}</td></tr>`).join('');
- $('#tf').innerHTML=list.length?`<tr><td colspan="5">الإجمالي (${int(list.length)})</td><td>${int(list.reduce((a,r)=>a+r.s,0))}</td><td class="n">${int(list.reduce((a,r)=>a+r.rec,0))}</td><td class="n">${m2(list.reduce((a,r)=>a+r.cost,0))}</td><td class="n">${int(list.reduce((a,r)=>a+(r.clicks||0),0))}</td><td class="n">${(()=>{const c=list.filter(r=>r.link&&r.clicks!=null),rr=c.reduce((a,r)=>a+r.rec,0);return rr?(c.reduce((a,r)=>a+r.clicks,0)/rr*100).toFixed(1)+'%':'—'})()}</td></tr>`:'';
+ $('#tb').innerHTML=list.map(r=>`<tr id="m-${r.i}"><td><strong>${esc(r.prog)}</strong></td><td>${r.aud?`<span class="aud">${esc(r.aud)}</span>`:'<span class="small">—</span>'}</td><td class="msgc">${esc(r.msg)}</td><td class="n">${esc(r.date)}</td><td class="n">${int(r.ch)}</td><td><span class="sg s${Math.min(r.s,3)}">${r.s}</span></td><td class="n">${int(r.rec)}</td><td class="n">${int(r.tot)}</td><td class="n">${r.link?(r.clicks!=null?int(r.clicks):'<span class="small">لم تُسجَّل</span>'):'—'}</td><td class="n">${r.link&&r.clicks!=null?`${(r.clicks/r.rec*100).toFixed(1)}%<div><span class="badge ${rate(r.clicks/r.rec*100)[0]}">${rate(r.clicks/r.rec*100)[1]}</span></div>`:'—'}</td></tr>`).join('');
+ $('#tf').innerHTML=list.length?`<tr><td colspan="5">الإجمالي (${int(list.length)})</td><td>${int(list.reduce((a,r)=>a+r.s,0))}</td><td class="n">${int(list.reduce((a,r)=>a+r.rec,0))}</td><td class="n">${int(list.reduce((a,r)=>a+r.tot,0))}</td><td class="n">${int(list.reduce((a,r)=>a+(r.clicks||0),0))}</td><td class="n">${(()=>{const c=list.filter(r=>r.link&&r.clicks!=null),rr=c.reduce((a,r)=>a+r.rec,0);return rr?(c.reduce((a,r)=>a+r.clicks,0)/rr*100).toFixed(1)+'%':'—'})()}</td></tr>`:'';
  $('#none').hidden=!!list.length;$('#none').style.display=list.length?'none':'';
  window._list=list;
+ renderBal();
 }
 
 $('#month').onchange=e=>{selM=e.target.value;render()};
 $('#q').oninput=render;$('#fp').onchange=render;$('#fa').onchange=render;
 $('#csv').onclick=async()=>{
  const l=window._list||[],q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
- const t=[['البرنامج','الفئة المستهدفة','الرسالة','تاريخ النشر','الأحرف','الرسائل','المستلمون','التكلفة','النقرات'].join(','),...l.map(r=>[r.prog,r.aud,r.msg,r.date,r.ch,r.s,r.rec,r.cost.toFixed(3),r.clicks??''].map(q).join(','))].join('\n');
+ const t=[['البرنامج','الفئة المستهدفة','الرسالة','تاريخ النشر','الأحرف','الرسائل','المستلمون','إجمالي الرسائل','النقرات'].join(','),...l.map(r=>[r.prog,r.aud,r.msg,r.date,r.ch,r.s,r.rec,r.tot,r.clicks??''].map(q).join(','))].join('\n');
  try{await navigator.clipboard.writeText(t);$('#csv').textContent='تم النسخ'}catch(e){$('#csv').textContent='تعذّر النسخ'}
  setTimeout(()=>$('#csv').textContent='نسخ CSV',2000);
 };
@@ -350,7 +393,7 @@ $('#csv').onclick=async()=>{
   cur&&cur.classList.remove('on');cur=col;col.classList.add('on');
   const[y,m]=selM.split('-').map(Number),dn=new Date(y,m-1,i+1).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
   const progs=[...new Set(d.p||[])];
-  T.innerHTML=d.n?`<b>${esc(dn)}</b><span class="c n">${m2(d.c)} ريال</span><div class="n">${int(d.n)} رسالة منشورة · عدد الرسائل ${int(d.s||0)}</div><div class="p">${progs.map(esc).join('، ')}</div>`:`<b>${esc(dn)}</b><div>لا رسائل في هذا اليوم</div>`;
+  T.innerHTML=d.n?`<b>${esc(dn)}</b><span class="c n">${int(d.c)} رسالة</span><div class="n">${int(d.n)} رسائل منشورة</div><div class="p">${progs.map(esc).join('، ')}</div>`:`<b>${esc(dn)}</b><div>لا رسائل في هذا اليوم</div>`;
   T.style.display='block';
   const wr=W.getBoundingClientRect(),cr=col.getBoundingClientRect(),tw=T.offsetWidth,th=T.offsetHeight;
   let x=cr.left-wr.left+cr.width/2-tw/2;x=Math.max(0,Math.min(x,wr.width-tw));
@@ -391,11 +434,11 @@ function status(){}
 function note(t){const m=$('#msg');m.style.display=t?'block':'none';m.textContent=t||''}
 function stamp(at){$('#upd').textContent='آخر تحديث '+new Date(at||Date.now()).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}
 function fail(){status('تعذّر التحديث',0);if(!loaded)note('تعذّر قراءة البيانات الآن. جرّب زر «تحديث» بعد قليل.')}
-async function getCSV(u){const r=await fetch(u+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return parseCSV(await r.text())}
+async function getCSV(u){const r=await fetch(u+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const x=await r.text();if(/^\s*</.test(x))throw new Error('html');return parseCSV(x)}
 render();
 async function refresh(){
  if(!loaded)status('جارٍ التحميل…',0);
- try{const[s,m]=await Promise.all([getCSV(CSV_SET),getCSV(CSV_MSG)]);parseCfg(s);parseRows(m);loaded=true;note('');status('مباشر',1);stamp();render()}catch(e){fail()}
+ try{const[s,m,tp]=await Promise.all([getCSV(CSV_SET),getCSV(CSV_MSG),getCSV(CSV_TOP).catch(()=>null)]);parseCfg(s);parseRows(m);if(tp)parseTops(tp);loaded=true;note('');status('مباشر',1);stamp();render()}catch(e){fail()}
 }
 refresh();setInterval(refresh,60000);
 }
