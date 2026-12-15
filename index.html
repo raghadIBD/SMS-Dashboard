@@ -177,11 +177,17 @@ main{padding:30px 0 30px;display:grid;gap:22px}
 .cv .lb{font-size:14px;overflow:hidden}
 .cv .lb strong{display:block;color:var(--dpurple);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv .lb span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cv .tr{position:relative;height:26px}
-.cv .rc{position:absolute;inset-block:0;inset-inline-start:0;background:#e2e0ee;border-radius:999px;display:flex;align-items:center;justify-content:flex-end;padding-inline-end:10px;font-size:12px;color:var(--dpurple);min-width:64px}
-.cv .ck{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px;min-width:8px;display:flex;align-items:center;justify-content:flex-end;padding-inline-end:10px;font-size:12px;font-weight:700;color:#fff}
-.cv .ck.mid{color:var(--dpurple)}
-.cv .ckx{position:absolute;inset-block:0;display:flex;align-items:center;font-size:12px;font-weight:700;color:var(--dpurple);white-space:nowrap}
+.cv .tr{display:grid;gap:6px}
+.cv .ln{display:flex;align-items:center;gap:8px;min-width:0}
+.cv .bar{height:14px;border-radius:999px;flex:none;min-width:4px}
+.cv .bar.rc{background:#cfcbe4}
+.cv .ln span{font-size:12px;white-space:nowrap;color:var(--dpurple)}
+.cv .ln span b{font-weight:700}
+.cv .r.it{cursor:pointer;border-radius:16px;padding:8px 10px;margin:0 -10px;transition:background .15s}
+.cv .r.it:hover,.cv .r.it:focus-visible{background:#fff}
+.cv .r.it:hover .lb strong{color:var(--violet)}
+tr.flash td{animation:fl 2.6s ease-out}
+@keyframes fl{0%,35%{background:var(--sand)}100%{background:transparent}}
 .cv .hd{font-size:13px;font-weight:500;padding-bottom:6px;border-bottom:1px solid #dcdaea}
 .cv .hd .pc{color:var(--dpurple)}
 .cv .low{background:var(--coral)}.cv .mid{background:var(--amber)}.cv .good{background:var(--teal)}
@@ -207,10 +213,10 @@ footer{display:flex;align-items:center;gap:14px;padding:10px 0 34px;font-size:13
 footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
 </style>
  <section class="blk">
-  <div class="cv-head"><div><h2>المستلمون مقابل النقرات</h2><p class="small" style="margin:4px 0 0">طول الشريط = عدد المستلمين، والجزء الملوّن = عدد النقرات على الرابط</p></div>
+  <div class="cv-head"><div><h2>المستلمون مقابل النقرات</h2><p class="small" style="margin:4px 0 0">الشريط الرمادي = عدد المستلمين، والشريط الملوّن تحته = عدد النقرات على الرابط. اضغطي على أي رسالة لعرض تفاصيلها في سجل الرسائل.</p></div>
    <div class="chips" id="cv-sum"></div></div>
   <div class="cv" id="cv"></div>
-  <div class="lg"><span><i style="background:#e2e0ee"></i>المستلمون</span><span><i style="background:var(--teal)"></i>جيد ≥ <span class="cg">15</span>%</span><span><i style="background:var(--amber)"></i>متوسط</span><span><i style="background:var(--coral)"></i>منخفض &lt; <span class="cl">5</span>%</span></div>
+  <div class="lg"><span><i style="background:#cfcbe4"></i>المستلمون</span><span><i style="background:var(--teal)"></i>جيد ≥ <span class="cg">15</span>%</span><span><i style="background:var(--amber)"></i>متوسط</span><span><i style="background:var(--coral)"></i>منخفض &lt; <span class="cl">5</span>%</span></div>
  </section>
 
  <section class="blk">
@@ -314,14 +320,14 @@ function render(){
  const rmx=Math.max(...cr.map(r=>r.rec),1),cnt={low:0,mid:0,good:0};cr.forEach(r=>cnt[rate(r.ctr)[0]]++);
  const avg=cr.length?cr.reduce((a,r)=>a+r.clicks,0)/cr.reduce((a,r)=>a+r.rec,0)*100:0;
  $('#cv-sum').innerHTML=cr.length?`<span class="chip">معدل الشهر <b class="n">${avg.toFixed(1)}%</b></span><span class="chip"><i style="background:var(--teal)"></i>جيد <b>${cnt.good}</b></span><span class="chip"><i style="background:var(--amber)"></i>متوسط <b>${cnt.mid}</b></span><span class="chip"><i style="background:var(--coral)"></i>منخفض <b>${cnt.low}</b></span>`+(pend?`<span class="chip">بلا نقرات مسجّلة <b>${pend}</b></span>`:''):'';
- $('#cv').innerHTML=cr.length?`<div class="r hd"><div>الرسالة</div><div>المستلمون والنقرات</div><div class="pc">معدل النقر</div></div>`+cr.map(r=>{const[k,l]=rate(r.ctr),w=r.rec/rmx*100;return`<div class="r"><div class="lb"><strong title="${esc(r.prog)}">${esc(r.prog)}</strong><span title="${esc(r.msg)}">${esc(r.date)}${r.aud?' · '+esc(r.aud):''} · ${esc(r.msg)}</span></div><div class="tr"><div class="rc n" style="width:${w}%">${int(r.rec)}</div>${(()=>{const cw=w*Math.min(r.clicks/r.rec,1),inside=cw>=14;return inside?`<div class="ck ${k} n" style="width:${cw}%">${int(r.clicks)}</div>`:`<div class="ck ${k}" style="width:${cw}%"></div><div class="ckx n" style="inset-inline-start:calc(${cw}% + 14px)">${int(r.clicks)}</div>`})()}</div><div class="pc"><b class="n">${r.ctr.toFixed(1)}%</b><span class="badge ${k}">${l}</span></div></div>`}).join(''):`<div class="empty">${lk.length?'سجّلي عدد النقرات في الشيت لتظهر المقارنة هنا.':'لا رسائل فيها روابط هذا الشهر.'}</div>`;
+ $('#cv').innerHTML=cr.length?`<div class="r hd"><div>الرسالة</div><div>المستلمون والنقرات</div><div class="pc">معدل النقر</div></div>`+cr.map(r=>{const[k,l]=rate(r.ctr),w=r.rec/rmx*100;return`<div class="r it" data-i="${r.i}" tabindex="0" role="button" aria-label="عرض تفاصيل رسالة ${esc(r.prog)} في السجل"><div class="lb"><strong title="${esc(r.prog)}">${esc(r.prog)}</strong><span title="${esc(r.msg)}">${esc(r.date)}${r.aud?' · '+esc(r.aud):''} · ${esc(r.msg)}</span></div><div class="tr"><div class="ln"><div class="bar rc" style="width:calc(${w}% * .78)"></div><span class="n"><b>${int(r.rec)}</b> مستلم</span></div><div class="ln"><div class="bar ${k}" style="width:calc(${w*Math.min(r.clicks/r.rec,1)}% * .78)"></div><span class="n"><b>${int(r.clicks)}</b> نقرة</span></div></div><div class="pc"><b class="n">${r.ctr.toFixed(1)}%</b><span class="badge ${k}">${l}</span></div></div>`}).join(''):`<div class="empty">${lk.length?'سجّلي عدد النقرات في الشيت لتظهر المقارنة هنا.':'لا رسائل فيها روابط هذا الشهر.'}</div>`;
  /* table */
  const fpv=$('#fp').value,fav=$('#fa').value;
  $('#fa').innerHTML='<option value="">كل الفئات</option>'+[...new Set(mr.map(r=>r.aud).filter(Boolean))].map(p=>`<option${p===fav?' selected':''}>${esc(p)}</option>`).join('');
  $('#fp').innerHTML='<option value="">كل البرامج</option>'+[...new Set(mr.map(r=>r.prog))].map(p=>`<option${p===fpv?' selected':''}>${esc(p)}</option>`).join('');
  const q=$('#q').value.trim();
  const list=mr.filter(r=>(!fpv||r.prog===fpv)&&(!fav||r.aud===fav)&&(!q||(r.msg+' '+r.prog+' '+r.aud).includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.i-a.i);
- $('#tb').innerHTML=list.map(r=>`<tr><td><strong>${esc(r.prog)}</strong></td><td>${r.aud?`<span class="aud">${esc(r.aud)}</span>`:'<span class="small">—</span>'}</td><td class="msgc">${esc(r.msg)}</td><td class="n">${esc(r.date)}</td><td class="n">${int(r.ch)}</td><td><span class="sg s${Math.min(r.s,3)}">${r.s}</span></td><td class="n">${int(r.rec)}</td><td class="n">${m3(r.cost)}</td><td class="n">${r.link?(r.clicks!=null?int(r.clicks):'<span class="small">لم تُسجَّل</span>'):'—'}</td><td class="n">${r.link&&r.clicks!=null?`${(r.clicks/r.rec*100).toFixed(1)}%<div><span class="badge ${rate(r.clicks/r.rec*100)[0]}">${rate(r.clicks/r.rec*100)[1]}</span></div>`:'—'}</td></tr>`).join('');
+ $('#tb').innerHTML=list.map(r=>`<tr id="m-${r.i}"><td><strong>${esc(r.prog)}</strong></td><td>${r.aud?`<span class="aud">${esc(r.aud)}</span>`:'<span class="small">—</span>'}</td><td class="msgc">${esc(r.msg)}</td><td class="n">${esc(r.date)}</td><td class="n">${int(r.ch)}</td><td><span class="sg s${Math.min(r.s,3)}">${r.s}</span></td><td class="n">${int(r.rec)}</td><td class="n">${m3(r.cost)}</td><td class="n">${r.link?(r.clicks!=null?int(r.clicks):'<span class="small">لم تُسجَّل</span>'):'—'}</td><td class="n">${r.link&&r.clicks!=null?`${(r.clicks/r.rec*100).toFixed(1)}%<div><span class="badge ${rate(r.clicks/r.rec*100)[0]}">${rate(r.clicks/r.rec*100)[1]}</span></div>`:'—'}</td></tr>`).join('');
  $('#tf').innerHTML=list.length?`<tr><td colspan="5">الإجمالي (${int(list.length)})</td><td>${int(list.reduce((a,r)=>a+r.s,0))}</td><td class="n">${int(list.reduce((a,r)=>a+r.rec,0))}</td><td class="n">${m2(list.reduce((a,r)=>a+r.cost,0))}</td><td class="n">${int(list.reduce((a,r)=>a+(r.clicks||0),0))}</td><td class="n">${(()=>{const c=list.filter(r=>r.link&&r.clicks!=null),rr=c.reduce((a,r)=>a+r.rec,0);return rr?(c.reduce((a,r)=>a+r.clicks,0)/rr*100).toFixed(1)+'%':'—'})()}</td></tr>`:'';
  $('#none').hidden=!!list.length;$('#none').style.display=list.length?'none':'';
  window._list=list;
@@ -358,6 +364,15 @@ $('#csv').onclick=async()=>{
  B.addEventListener('focusout',()=>show(null));
 }
 function status(){}
+{
+ const go=el=>{if(!el)return;const id='m-'+el.dataset.i;
+  if(!document.getElementById(id)){$('#q').value='';$('#fp').value='';$('#fa').value='';render()}
+  const tr=document.getElementById(id);if(!tr)return;
+  tr.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash');};
+ $('#cv').addEventListener('click',e=>go(e.target.closest('.r.it')));
+ $('#cv').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e.target.closest('.r.it'))}});
+}
 {
  const D=$('.donut'),R=$('#rk'),C=$('#dc');
  const set=i=>{
