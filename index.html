@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة متابعة الرسائل النصية</title>
+<meta name="description" content="تقرير حي لأداء الرسائل النصية (SMS) وتكلفتها بهوية موهبة 2026، يقرأ بياناته من Google Sheet. يعرض تكلفة الشهر وعدد الرسائل المحتسبة ورسائل اليوم والنقرات ومعدل النقر، ومقارنة المستلمين بالنقرات لكل رسالة بتقييم جيد أو متوسط أو منخفض، مع تكلفة كل يوم وأعلى البرامج إرسالاً والتكلفة حسب البرنامج وسجل الرسائل. يشبه لوحة مؤشرات أداء لحملات الرسائل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:light;--violet:#7A5DF5;--hblue:#205BC3;--cyan:#7DD2E9;--amber:#F5BD19;--dpurple:#211964;--dblue:#083077;--vblue:#4D7CCF;--sviolet:#8C8CE6;--ssky:#B0E4F1;--teal:#448A9C;--coral:#DF7753;--sand:#F8E7B7;--gray:#666;--lgray:#F2F2F2;--line:#e7e5f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--gray);font:16px/1.7 Vazirmatn,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;color:var(--dpurple);font-weight:700;line-height:1.25}h2{font-size:20px}
+a{color:var(--hblue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.blk{background:var(--lgray);border-radius:24px;padding:24px}
+button,select{font:inherit;color:var(--dpurple);min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:#fff;padding:0 18px;cursor:pointer;font-size:15px}
+select:focus,button:focus-visible,a:focus-visible,input:focus{outline:3px solid rgba(122,93,245,.4);outline-offset:2px}
+.small{font-size:13px}.n{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--gray)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 0 16px;border-bottom:1.5px solid var(--violet)}
+.topbar img{height:52px;width:auto;display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dpurple);background:var(--lgray);border-radius:999px;padding:0 16px;min-height:44px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.dot.on{background:#3fae6a;box-shadow:0 0 0 0 rgba(63,174,106,.6);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(63,174,106,0)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding:34px 0 10px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(32px,4.6vw,50px);line-height:1.1}
+.hero p{margin:14px 0 0;font-size:17px;max-width:46ch}
+.tag{display:inline-block;font-size:13px;color:var(--violet);font-weight:500;margin-bottom:12px}
+.art{position:relative;border-radius:24px;overflow:hidden;min-height:300px;background:radial-gradient(120% 90% at 15% 10%,rgba(125,210,233,.55),transparent 45%),linear-gradient(135deg,#7A5DF5 0%,#5b43d6 55%,#211964 100%);color:#fff;padding:30px 30px 26px;display:flex;flex-direction:column;justify-content:flex-end}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art .in{position:relative}
+.art span{font-size:15px;opacity:.9}
+.art b{display:block;font-size:clamp(46px,7vw,76px);font-weight:800;line-height:1;margin:6px 0 8px;letter-spacing:-1px}
+.art i{font-style:normal;font-size:15px;opacity:.9}
+.art .chg{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 12px;font-size:13px;margin-inline-start:8px}
+#msg{display:none;margin-top:18px;border-radius:16px;padding:14px 18px;background:var(--sand);color:var(--dpurple);font-size:15px}
+</style>
+<header class="wrap">
+ <div class="topbar">
+  <img src="logo.png" alt="موهبة">
+  <div class="tools">
+   <span class="live"><span class="dot" id="dot"></span><span id="status">جارٍ التحميل…</span></span>
+   <select id="month" aria-label="الشهر"></select>
+   <button id="refresh">تحديث</button>
+  </div>
+ </div>
+ <div class="hero">
+  <div>
+   <div class="tag">قسم الاتصال · تقرير الرسائل النصية</div>
+   <h1 id="headline">أداء الرسائل النصية وتكلفتها</h1>
+   <p id="sub">قراءة مباشرة لكل رسالة نصية تطلبها الإدارات: عدد أحرفها، وعدد الرسائل المحتسبة، والتكلفة، والنقرات على الروابط.</p>
+   <div id="msg"></div>
+  </div>
+  <div class="art">
+   <svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="1.6" opacity=".45">
+     <ellipse cx="150" cy="70" rx="250" ry="150"/>
+     <ellipse cx="210" cy="40" rx="190" ry="110" transform="rotate(-16 210 40)"/>
+     <ellipse cx="90" cy="110" rx="150" ry="92" transform="rotate(18 90 110)"/>
+     <path d="M0 250C120 170 240 300 380 200S560 120 600 150"/>
+    </g>
+    <ellipse cx="540" cy="58" rx="40" ry="25" fill="#F5BD19"/>
+    <ellipse cx="470" cy="34" rx="18" ry="11" fill="#7DD2E9"/>
+   </svg>
+   <div class="in"><span id="h-lbl">تكلفة الشهر</span><b class="n" id="h-cost">—</b><i id="h-sub">ريال سعودي</i></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;padding-top:26px}
+.kpi{background:var(--lgray);border-radius:16px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;width:64px;height:40px;border-radius:50%;inset-block-start:-14px;inset-inline-end:-14px;background:var(--c);opacity:.35}
+.kpi span{font-size:14px;position:relative}
+.kpi b{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.15;margin-top:6px;color:var(--dpurple)}
+.kpi i{font-style:normal;font-size:13px;display:block;margin-top:2px}
+.kpi.hot{background:var(--coral)}.kpi.hot *{color:#fff}
+.kpi.warm{background:var(--sand)}
+#insight{display:none;margin-top:16px;border-radius:24px;padding:18px 22px;background:linear-gradient(110deg,#211964,#7A5DF5);color:#fff;font-size:16px}
+#insight b{color:var(--amber);font-weight:800}
+</style>
+<section class="wrap">
+ <div class="kpis">
+  <div class="kpi" style="--c:var(--violet)"><span>رسائل منشورة</span><b class="n" id="k-n">—</b><i id="k-n2">&nbsp;</i></div>
+  <div class="kpi" style="--c:var(--hblue)"><span>الرسائل المحتسبة</span><b class="n" id="k-s">—</b><i>أجزاء × مستلمين</i></div>
+  <div class="kpi" id="k-today-box" style="--c:var(--amber)"><span>رسائل اليوم</span><b class="n" id="k-t">—</b><i id="k-t2">&nbsp;</i></div>
+  <div class="kpi" style="--c:var(--cyan)"><span>النقرات على الروابط</span><b class="n" id="k-k">—</b><i id="k-k2">&nbsp;</i></div>
+  <div class="kpi" style="--c:var(--teal)"><span>معدل النقر</span><b class="n" id="k-r">—</b><i>النقرات ÷ مستلمي الرسائل المسجّلة نقراتها</i></div>
+ </div>
+ <div id="insight"></div>
+</section>
+
+<style>
+main{padding:30px 0 30px;display:grid;gap:22px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+.dwrap{position:relative}.bars{position:relative;display:flex;align-items:stretch;gap:4px;height:240px;margin-top:20px;border-bottom:1.5px solid #dcdaea}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;border-radius:10px 10px 0 0}
+.bars .col:hover,.bars .col.on{background:rgba(122,93,245,.08)}
+.bars .v{font-size:11px;font-weight:700;color:var(--dpurple);white-space:nowrap;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.bars .b{width:100%;background:var(--hblue);border-radius:999px 999px 0 0;min-height:2px}
+.bars .zero .b{background:#e2e0ee}
+.bars .td .b{background:var(--violet)}
+@media(max-width:820px){.bars .v{display:none}}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--dpurple);color:#fff;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.6;min-width:190px;max-width:260px;box-shadow:0 10px 24px -10px rgba(33,25,100,.5);display:none}
+.tip b{display:block;font-size:14px;margin-bottom:2px}
+.tip .c{color:var(--amber);font-weight:800;font-size:16px}
+.tip .p{opacity:.8;font-size:12px;margin-top:4px}
+.days{display:flex;gap:4px;font-size:11px;margin-top:4px}.days span{flex:1;text-align:center}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:12px}
+.lg i{display:inline-block;width:18px;height:10px;border-radius:999px;vertical-align:0;margin-inline-end:6px}
+.top{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:22px;align-items:center;margin-top:16px}
+@media(max-width:480px){.top{grid-template-columns:minmax(0,1fr)}.donut{max-width:220px;margin:auto}}
+.donut{position:relative;aspect-ratio:1}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:34px}
+.donut .ctr b{font-size:28px;font-weight:800;color:var(--dpurple);line-height:1.1}
+.donut .ctr span{font-size:12px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:8px 12px;border-radius:16px}
+.rank li:first-child{background:#fff}
+.rank .sw{width:16px;height:10px;border-radius:999px}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dpurple);font-weight:500}
+.crown{font-size:11px;background:var(--amber);color:var(--dpurple);padding:1px 9px;border-radius:999px;margin-inline-start:6px;font-weight:700}
+.hb{display:grid;gap:14px;margin-top:20px}
+.hb .r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dpurple)}
+.hb .t{height:14px;background:#fff;border-radius:999px;overflow:hidden}.hb .t div{height:100%;background:var(--sviolet);border-radius:999px}
+.hb .r:first-child .t div{background:var(--violet)}
+.empty{padding:28px 10px;text-align:center}
+</style>
+<main class="wrap">
+ <section class="blk">
+  <h2 id="d-title">تكلفة كل يوم</h2>
+  <div class="dwrap"><div class="bars" id="bars"></div><div class="tip" id="tip" role="status"></div></div>
+  <div class="days" id="days"></div>
+  <div class="lg"><span><i style="background:var(--hblue)"></i>تكلفة اليوم</span><span><i style="background:var(--violet)"></i>اليوم الحالي</span></div>
+ </section>
+
+ <section class="g2">
+  <div class="blk">
+   <h2>أعلى البرامج إرسالاً للرسائل</h2>
+   <p class="small" style="margin:4px 0 0">حسب عدد الرسائل المحتسبة (أجزاء × مستلمين)</p>
+   <div class="top"><div class="donut"><svg viewBox="0 0 42 42" id="dn"></svg><div class="ctr" id="dc"></div></div><ol class="rank" id="rk"></ol></div>
+  </div>
+  <div class="blk">
+   <h2>التكلفة حسب البرنامج</h2>
+   <div class="hb" id="hb"></div>
+  </div>
+ </section>
+
+<style>
+.cv-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--dpurple)}
+.chip b{font-weight:800}.chip i{width:10px;height:10px;border-radius:50%}
+.cv{display:grid;gap:14px;margin-top:20px}
+.cv .r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:14px;align-items:center}
+@media(max-width:700px){.cv .r{grid-template-columns:minmax(0,1fr) auto}.cv .tr{grid-column:1/-1;order:3}}
+.cv .lb{font-size:14px;overflow:hidden}
+.cv .lb strong{display:block;color:var(--dpurple);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .lb span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .tr{position:relative;height:26px}
+.cv .rc{position:absolute;inset-block:0;inset-inline-start:0;background:#e2e0ee;border-radius:999px;display:flex;align-items:center;justify-content:flex-end;padding-inline-end:10px;font-size:12px;color:var(--dpurple);min-width:64px}
+.cv .ck{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px;min-width:8px}
+.cv .low{background:var(--coral)}.cv .mid{background:var(--amber)}.cv .good{background:var(--teal)}
+.cv .pc{text-align:end;font-size:13px}
+.cv .pc b{display:block;font-size:20px;font-weight:800;color:var(--dpurple);line-height:1.1}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;margin-top:3px}
+.badge.low{background:var(--coral);color:#fff}.badge.mid{background:var(--amber);color:var(--dpurple)}.badge.good{background:var(--teal);color:#fff}
+.tb-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.tb-head .f{display:flex;gap:10px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.tb-head input,.tb-head select{flex:1 1 180px;max-width:280px;font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);padding:0 16px;background:#fff;color:var(--dpurple)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+th{text-align:start;font-weight:500;font-size:13px;padding:10px 8px;border-bottom:1.5px solid #dcdaea;white-space:nowrap}
+td{padding:12px 8px;border-bottom:1px solid #e4e2ee;vertical-align:top}
+td.n{white-space:nowrap}
+td strong{color:var(--dpurple);font-weight:700}
+.aud{display:inline-block;background:var(--ssky);color:var(--dblue);border-radius:999px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.msgc{max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere;color:#444}
+.sg{display:inline-grid;place-items:center;min-width:30px;height:24px;border-radius:999px;font-weight:700;font-size:13px}
+.s1{background:var(--ssky);color:var(--dblue)}.s2{background:var(--amber);color:var(--dpurple)}.s3{background:var(--coral);color:#fff}
+tfoot td{font-weight:700;color:var(--dpurple);border-bottom:0}
+footer{display:flex;align-items:center;gap:14px;padding:10px 0 34px;font-size:13px}
+footer hr{flex:1;border:0;border-top:1px solid var(--violet);margin:0}
+</style>
+ <section class="blk">
+  <div class="cv-head"><div><h2>المستلمون مقابل النقرات</h2><p class="small" style="margin:4px 0 0">لكل رسالة فيها رابط: طول الشريط = عدد المستلمين، والجزء الملوّن = من نقر على الرابط</p></div>
+   <div class="chips" id="cv-sum"></div></div>
+  <div class="cv" id="cv"></div>
+  <div class="lg"><span><i style="background:#e2e0ee"></i>المستلمون</span><span><i style="background:var(--teal)"></i>جيد ≥ <span class="cg">15</span>%</span><span><i style="background:var(--amber)"></i>متوسط</span><span><i style="background:var(--coral)"></i>منخفض &lt; <span class="cl">5</span>%</span></div>
+ </section>
+
+ <section class="blk">
+  <div class="tb-head">
+   <h2>سجل الرسائل</h2>
+   <div class="f"><input id="q" type="search" placeholder="بحث في النص أو البرنامج أو الفئة" aria-label="بحث"><select id="fp" aria-label="البرنامج"></select><select id="fa" aria-label="الفئة المستهدفة"></select><button id="csv">نسخ CSV</button></div>
+  </div>
+  <table class="stack">
+   <thead><tr><th>البرنامج</th><th>الفئة المستهدفة</th><th>الرسالة</th><th>تاريخ النشر</th><th>الأحرف</th><th>الرسائل</th><th>المستلمون</th><th>التكلفة</th><th>النقرات ومعدلها</th></tr></thead>
+   <tbody id="tb"></tbody>
+   <tfoot id="tf"></tfoot>
+  </table>
+  <div id="none" class="empty">لا توجد رسائل لهذا الشهر بعد.</div>
+ </section>
+</main>
+<footer class="wrap"><span>2026</span><hr><span id="upd">آخر تحديث —</span></footer>
+
+<script>
+{
+const CSV_MSG='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-jazmDKC0UsViVtkJXSgGJxEqxsoknZKDgMKfUe11yMJ4h9iOHP0hLyLuNu0i3iVsoIG_TawzoSNs/pub?gid=0&single=true&output=csv',CSV_SET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-jazmDKC0UsViVtkJXSgGJxEqxsoknZKDgMKfUe11yMJ4h9iOHP0hLyLuNu0i3iVsoIG_TawzoSNs/pub?gid=1&single=true&output=csv';
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);out.push(row)}return out}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const segs=n=>n===0?0:n<=70?1:Math.ceil(n/67);
+const LINK_RE=/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|sa|org|net|ly|me|link|io|gov\.sa|edu\.sa)\b)/i;
+const LINK={test:s=>LINK_RE.test(String(s||'').replace(/[^\s@]+@[^\s@]+/g,''))};
+const PAL=['#7A5DF5','#205BC3','#7DD2E9','#F5BD19','#448A9C','#8C8CE6','#083077','#DF7753'];
+const num=v=>{const x=parseFloat(String(v??'').replace(/[,،\s]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));return isFinite(x)?x:NaN};
+const m2=n=>n.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const m3=n=>n.toLocaleString('en',{minimumFractionDigits:3,maximumFractionDigits:3});
+const int=n=>Math.round(n).toLocaleString('en');
+const monthName=ym=>{const[y,m]=ym.split('-');return new Date(+y,+m-1,1).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'})};
+const pad=n=>String(n).padStart(2,'0');
+function pDate(v){
+ v=String(v??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(!v)return'';
+ let m=v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return`${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+ m=v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);if(m){let a=+m[1],b=+m[2];const[d,mo]=a>12?[a,b]:b>12?[b,a]:[b,a];return`${m[3]}-${pad(mo)}-${pad(d)}`}
+ if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+(+v)*864e5);return d.toISOString().slice(0,10)}
+ return'';
+}
+const values=res=>{let p=res&&('payload'in res)?res.payload:res;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}
+ if(p&&p.content&&!Array.isArray(p.content))p=p.content;
+ if(p&&Array.isArray(p.content)){const t=p.content.find(c=>c.type==='text');if(t){try{p=JSON.parse(t.text)}catch(e){}}if(p.content&&!Array.isArray(p.content))p=p.content}
+ return(p&&p.values)||[]};
+
+let rows=[],cfg={price:.033,low:5,good:15},selM=today().slice(0,7),loaded=false;
+
+function parseRows(v){
+ rows=v.slice(1).map((r,i)=>{const msg=String(r[2]??''),ch=msg.length,date=pDate(r[3]);
+  let s=num(r[7]);if(!(s>=0))s=segs(ch);const rec=num(r[4])>0?num(r[4]):1;let cost=num(r[8]);if(!(cost>=0))cost=s*rec*cfg.price;
+  const ck=num(r[5]);return{i,prog:String(r[0]??'').trim()||'بدون برنامج',aud:String(r[1]??'').trim(),msg,date,rec,ch:num(r[6])>=0?num(r[6]):ch,s,cost,clicks:ck>=0?ck:null,link:LINK.test(msg)}})
+ .filter(r=>r.msg.trim()&&r.date);
+}
+function parseCfg(v){const g=i=>num((v[i]||[])[1]);const p=g(0),lo=g(1),gd=g(2);cfg={price:p>=0?p:.033,low:lo>=0?lo:5,good:gd>0?gd:15}}
+const rate=c=>c<cfg.low?['low','منخفض']:c>=cfg.good?['good','جيد']:['mid','متوسط'];
+
+function render(){
+ const months=[...new Set([today().slice(0,7),...rows.map(r=>r.date.slice(0,7))])].sort().reverse();
+ if(!months.includes(selM))selM=months[0];
+ $('#month').innerHTML=months.map(m=>`<option value="${m}"${m===selM?' selected':''}>${esc(monthName(m))}</option>`).join('');
+ const mr=rows.filter(r=>r.date.startsWith(selM));
+ const t=mr.reduce((a,r)=>{a.c+=r.cost;a.s+=r.s*r.rec;if(r.link){a.l++;if(r.clicks!=null){a.lr+=r.rec;a.k+=r.clicks}}a.o+=r.s>1?1:0;a.x+=r.s>1?r.cost*(r.s-1)/r.s:0;return a},{c:0,s:0,k:0,l:0,lr:0,o:0,x:0});
+ /* previous month comparison */
+ const[y,m]=selM.split('-').map(Number),pm=`${m===1?y-1:y}-${pad(m===1?12:m-1)}`,pc=rows.filter(r=>r.date.startsWith(pm)).reduce((a,r)=>a+r.cost,0);
+ $('#h-lbl').textContent=`تكلفة ${monthName(selM)}`;
+ $('#h-cost').textContent=m2(t.c);
+ $('#h-sub').innerHTML=`ريال · ${int(t.s)} رسالة محتسبة`+(pc>0?`<span class="chg">${t.c>=pc?'▲':'▼'} ${Math.abs(Math.round((t.c-pc)/pc*100))}% عن ${esc(monthName(pm).split(' ')[0])}</span>`:'');
+ $('#k-n').textContent=int(mr.length);$('#k-n2').textContent=mr.length?`${int(new Set(mr.map(r=>r.prog)).size)} برنامج`:'لا رسائل بعد';
+ $('#k-s').textContent=int(t.s);
+ const tn=rows.filter(r=>r.date===today()).length,tb=$('#k-today-box');
+ $('#k-t').textContent=int(tn);$('#k-t2').textContent=tn?`${int(rows.filter(r=>r.date===today()).reduce((a,r)=>a+r.s*r.rec,0))} رسالة محتسبة`:'لا رسائل اليوم';
+ $('#k-k').textContent=int(t.k);$('#k-k2').textContent=t.l?`من ${int(t.l)} رسالة فيها رابط`:'لا روابط هذا الشهر';
+ $('#k-r').textContent=t.lr?(t.k/t.lr*100).toFixed(1)+'%':'—';
+ const ins=$('#insight');
+ if(mr.length){ins.style.display='block';ins.innerHTML=`<b>${Math.round(t.o/mr.length*100)}%</b> من رسائل ${esc(monthName(selM))} تجاوزت 70 حرفاً، وكلّفت الأجزاء الإضافية <b>${m2(t.x)}</b> ريال من أصل ${m2(t.c)} ريال.`}else ins.style.display='none';
+ /* daily */
+ const nd=new Date(y,m,0).getDate(),byD=Array.from({length:nd},()=>({c:0,n:0}));
+ mr.forEach(r=>{const d=+r.date.slice(8,10)-1;if(byD[d]){byD[d].c+=r.cost;byD[d].n++;byD[d].s=(byD[d].s||0)+r.s*r.rec;(byD[d].p=byD[d].p||[]).push(r.prog)}});
+ window._byD=byD;
+ const mx=Math.max(...byD.map(d=>d.c),1e-4),td=today();
+ $('#d-title').textContent=`تكلفة كل يوم · ${monthName(selM)}`;
+ const sh=c=>c>=10000?(c/1000).toFixed(1)+'k':c>=10?int(c):c.toFixed(1);
+ $('#bars').innerHTML=byD.map((d,i)=>{const ds=`${selM}-${pad(i+1)}`;return`<div class="col${d.n?'':' zero'}${ds===td?' td':''}" data-i="${i}" tabindex="${d.n?0:-1}" aria-label="${i+1}: ${m2(d.c)} ريال">${d.n?`<span class="v">${sh(d.c)}</span>`:''}<div class="b" style="height:${d.n?Math.max(d.c/mx*82,2):0.5}%"></div></div>`}).join('');
+ $('#tip').style.display='none';
+ $('#days').innerHTML=byD.map((d,i)=>`<span>${(i===0||(i+1)%5===0)?i+1:''}</span>`).join('');
+ /* programs */
+ const bp={};mr.forEach(r=>{const k=r.prog;bp[k]=bp[k]||{c:0,n:0,s:0};bp[k].c+=r.cost;bp[k].n++;bp[k].s+=r.s*r.rec});
+ const pl=Object.entries(bp).sort((a,b)=>b[1].c-a[1].c),pmx=pl[0]?.[1].c||1;
+ $('#hb').innerHTML=pl.length?pl.map(([k,v])=>`<div class="r"><span class="nm" title="${esc(k)}">${esc(k)}</span><div class="t"><div style="width:${v.c/pmx*100}%"></div></div><span class="n">${m2(v.c)} <span class="small">ريال</span></span></div>`).join(''):'<div class="empty">لا بيانات لهذا الشهر</div>';
+ const sl=Object.entries(bp).sort((a,b)=>b[1].s-a[1].s),st=sl.reduce((a,[,v])=>a+v.s,0);let off=0;
+ $('#dn').innerHTML=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="#fff" stroke-width="5.5"/>`+(st?sl.map(([k,v],i)=>{const p=v.s/st*100,g=sl.length>1?.7:0,c=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="5.5" stroke-dasharray="${Math.max(p-g,0)} ${100-p+g}" stroke-dashoffset="${-off}"><title>${esc(k)}: ${int(v.s)}</title></circle>`;off+=p;return c}).join(''):'');
+ $('#dc').innerHTML=st?`<b class="n">${int(st)}</b><span>رسالة محتسبة</span>`:'<span>لا بيانات</span>';
+ $('#rk').innerHTML=sl.length?sl.map(([k,v],i)=>`<li><i class="sw" style="background:${PAL[i%PAL.length]}"></i><span class="nm" title="${esc(k)}">${esc(k)}${i===0?'<span class="crown">الأعلى</span>':''}<span class="small" style="display:block;color:var(--gray);font-weight:400">${int(v.n)} رسالة منشورة</span></span><span class="n"><b style="color:var(--dpurple)">${int(v.s)}</b> <span class="small">${Math.round(v.s/st*100)}%</span></span></li>`).join(''):'<li>لا بيانات لهذا الشهر</li>';
+ /* recipients vs clicks */
+ document.querySelectorAll('.cg').forEach(e=>e.textContent=cfg.good);document.querySelectorAll('.cl').forEach(e=>e.textContent=cfg.low);
+ const lk=mr.filter(r=>r.link),cr=lk.filter(r=>r.clicks!=null).map(r=>({...r,ctr:r.clicks/r.rec*100})).sort((a,b)=>b.ctr-a.ctr),pend=lk.length-cr.length;
+ const rmx=Math.max(...cr.map(r=>r.rec),1),cnt={low:0,mid:0,good:0};cr.forEach(r=>cnt[rate(r.ctr)[0]]++);
+ const avg=cr.length?cr.reduce((a,r)=>a+r.clicks,0)/cr.reduce((a,r)=>a+r.rec,0)*100:0;
+ $('#cv-sum').innerHTML=cr.length?`<span class="chip">معدل الشهر <b class="n">${avg.toFixed(1)}%</b></span><span class="chip"><i style="background:var(--teal)"></i>جيد <b>${cnt.good}</b></span><span class="chip"><i style="background:var(--amber)"></i>متوسط <b>${cnt.mid}</b></span><span class="chip"><i style="background:var(--coral)"></i>منخفض <b>${cnt.low}</b></span>`+(pend?`<span class="chip">بلا نقرات مسجّلة <b>${pend}</b></span>`:''):'';
+ $('#cv').innerHTML=cr.length?cr.map(r=>{const[k,l]=rate(r.ctr),w=r.rec/rmx*100;return`<div class="r"><div class="lb"><strong title="${esc(r.prog)}">${esc(r.prog)}</strong><span title="${esc(r.msg)}">${esc(r.date)}${r.aud?' · '+esc(r.aud):''} · ${esc(r.msg)}</span></div><div class="tr"><div class="rc n" style="width:${w}%">${int(r.rec)}</div><div class="ck ${k}" style="width:${w*Math.min(r.clicks/r.rec,1)}%" title="${int(r.clicks)} نقرة"></div></div><div class="pc"><b class="n">${r.ctr.toFixed(1)}%</b><span class="n">${int(r.clicks)} نقرة</span> <span class="badge ${k}">${l}</span></div></div>`}).join(''):`<div class="empty">${lk.length?'سجّلي عدد النقرات في الشيت لتظهر المقارنة هنا.':'لا رسائل فيها روابط هذا الشهر.'}</div>`;
+ /* table */
+ const fpv=$('#fp').value,fav=$('#fa').value;
+ $('#fa').innerHTML='<option value="">كل الفئات</option>'+[...new Set(mr.map(r=>r.aud).filter(Boolean))].map(p=>`<option${p===fav?' selected':''}>${esc(p)}</option>`).join('');
+ $('#fp').innerHTML='<option value="">كل البرامج</option>'+[...new Set(mr.map(r=>r.prog))].map(p=>`<option${p===fpv?' selected':''}>${esc(p)}</option>`).join('');
+ const q=$('#q').value.trim();
+ const list=mr.filter(r=>(!fpv||r.prog===fpv)&&(!fav||r.aud===fav)&&(!q||(r.msg+' '+r.prog+' '+r.aud).includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.i-a.i);
+ $('#tb').innerHTML=list.map(r=>`<tr><td><strong>${esc(r.prog)}</strong></td><td>${r.aud?`<span class="aud">${esc(r.aud)}</span>`:'<span class="small">—</span>'}</td><td class="msgc">${esc(r.msg)}</td><td class="n">${esc(r.date)}</td><td class="n">${int(r.ch)}</td><td><span class="sg s${Math.min(r.s,3)}">${r.s}</span></td><td class="n">${int(r.rec)}</td><td class="n">${m3(r.cost)}</td><td class="n">${r.link?(r.clicks!=null?`${int(r.clicks)}<div class="small" title="معدل نقر هذه الرسالة = نقراتها ÷ مستلميها">${(r.clicks/r.rec*100).toFixed(1)}% <span class="badge ${rate(r.clicks/r.rec*100)[0]}">${rate(r.clicks/r.rec*100)[1]}</span></div>`:'<span class="small">لم تُسجَّل</span>'):'—'}</td></tr>`).join('');
+ $('#tf').innerHTML=list.length?`<tr><td colspan="5">الإجمالي (${int(list.length)})</td><td>${int(list.reduce((a,r)=>a+r.s,0))}</td><td class="n">${int(list.reduce((a,r)=>a+r.rec,0))}</td><td class="n">${m2(list.reduce((a,r)=>a+r.cost,0))}</td><td class="n">${int(list.reduce((a,r)=>a+(r.clicks||0),0))}</td></tr>`:'';
+ $('#none').hidden=!!list.length;$('#none').style.display=list.length?'none':'';
+ window._list=list;
+}
+
+$('#month').onchange=e=>{selM=e.target.value;render()};
+$('#q').oninput=render;$('#fp').onchange=render;$('#fa').onchange=render;
+$('#csv').onclick=async()=>{
+ const l=window._list||[],q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ const t=[['البرنامج','الفئة المستهدفة','الرسالة','تاريخ النشر','الأحرف','الرسائل','المستلمون','التكلفة','النقرات'].join(','),...l.map(r=>[r.prog,r.aud,r.msg,r.date,r.ch,r.s,r.rec,r.cost.toFixed(3),r.clicks??''].map(q).join(','))].join('\n');
+ try{await navigator.clipboard.writeText(t);$('#csv').textContent='تم النسخ'}catch(e){$('#csv').textContent='تعذّر النسخ'}
+ setTimeout(()=>$('#csv').textContent='نسخ CSV',2000);
+};
+
+{
+ const B=$('#bars'),T=$('#tip'),W=$('.dwrap');let cur=null;
+ const show=col=>{
+  if(!col){T.style.display='none';cur&&cur.classList.remove('on');cur=null;return}
+  const i=+col.dataset.i,d=(window._byD||[])[i];if(!d)return;
+  cur&&cur.classList.remove('on');cur=col;col.classList.add('on');
+  const[y,m]=selM.split('-').map(Number),dn=new Date(y,m-1,i+1).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+  const progs=[...new Set(d.p||[])];
+  T.innerHTML=d.n?`<b>${esc(dn)}</b><span class="c n">${m2(d.c)} ريال</span><div class="n">${int(d.n)} رسالة منشورة · ${int(d.s||0)} محتسبة</div><div class="p">${progs.map(esc).join('، ')}</div>`:`<b>${esc(dn)}</b><div>لا رسائل في هذا اليوم</div>`;
+  T.style.display='block';
+  const wr=W.getBoundingClientRect(),cr=col.getBoundingClientRect(),tw=T.offsetWidth,th=T.offsetHeight;
+  let x=cr.left-wr.left+cr.width/2-tw/2;x=Math.max(0,Math.min(x,wr.width-tw));
+  const bar=col.querySelector('.b').getBoundingClientRect();let yy=bar.top-wr.top-th-10;if(yy<0)yy=0;
+  T.style.left=x+'px';T.style.top=yy+'px';
+ };
+ B.addEventListener('pointerover',e=>show(e.target.closest('.col')));
+ B.addEventListener('pointerleave',()=>show(null));
+ B.addEventListener('click',e=>show(e.target.closest('.col')));
+ B.addEventListener('focusin',e=>show(e.target.closest('.col')));
+ B.addEventListener('focusout',()=>show(null));
+}
+function status(t,ok){$('#status').textContent=t;$('#dot').className='dot'+(ok?' on':'')}
+function note(t){const m=$('#msg');m.style.display=t?'block':'none';m.textContent=t||''}
+function stamp(at){$('#upd').textContent='آخر تحديث '+new Date(at||Date.now()).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}
+function fail(){status('تعذّر التحديث',0);if(!loaded)note('تعذّر قراءة البيانات الآن. جرّب زر «تحديث» بعد قليل.')}
+async function getCSV(u){const r=await fetch(u+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return parseCSV(await r.text())}
+render();
+async function refresh(){
+ $('#refresh').disabled=true;if(!loaded)status('جارٍ التحميل…',0);
+ try{const[s,m]=await Promise.all([getCSV(CSV_SET),getCSV(CSV_MSG)]);parseCfg(s);parseRows(m);loaded=true;note('');status('مباشر',1);stamp();render()}catch(e){fail()}
+ $('#refresh').disabled=false;
+}
+$('#refresh').onclick=refresh;
+refresh();setInterval(refresh,60000);
+}
+</script>
+</body>
+</html>
